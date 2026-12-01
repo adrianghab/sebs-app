@@ -16,6 +16,10 @@ Update this file at the end of every step, and before a session runs out.
 | 8. Xero | Done (untested against a real Xero org) | OAuth connect/callback with state cookie, granular scopes (`accounting.invoices accounting.contacts`), token refresh, find-or-create contact, AUTHORISED GST-inclusive invoice, emailed via Xero |
 | 9. Upsells and polish | Mostly done | Upsell note -> linked job -> upsell share; welcome dashboards; calendar; empty states; lint + build clean. Not done: service worker (manifest only), profit by service |
 
+## Repo
+
+https://github.com/adrianghab/sebs-app (private), branch `main`. CI (`.github/workflows/ci.yml`) runs typecheck, lint, db tests and build on every push.
+
 ## Next action
 
 Deploy (needs accounts, see README), then test with Seb's real lead emails and a Xero demo company.

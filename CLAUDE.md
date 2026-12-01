@@ -15,7 +15,7 @@ Build plan (source of truth for scope): https://claude.ai/artifact/GzL5DiDCy4DDE
 - Resend + React Email (outbound), Resend inbound (lead emails)
 - No AI: lead emails become drafts via simple rules in `lib/leads.ts` (Seb decided against AI for now)
 - `xero-node` for invoices (behind `InvoiceProvider`; `manual` first)
-- Kibo UI Kanban (`components/kibo-ui/kanban`), Supabase UI Dropzone (`components/dropzone.tsx`)
+- Board is plain view-only columns (no drag and drop); photos go through `components/photo-uploader.tsx` (compresses before upload)
 
 ## Conventions
 
@@ -26,13 +26,17 @@ Build plan (source of truth for scope): https://claude.ai/artifact/GzL5DiDCy4DDE
 - Spell it "Defence".
 - Access control lives in the database (RLS in `supabase/migrations`). Never rely on UI hiding alone.
 - Trades never see `customer_price_cents`, `commission_pct` or other trades' quotes.
-- Server-only secrets (service role key, Resend, Xero, AI keys) are only read in server code.
+- Server-only secrets (service role key, Resend, Xero) are only read in server code.
 - Mobile first: big tap targets, camera upload, minimal typing.
 
 ## Commands
 
 - `npm run dev` / `npm run build` / `npm run lint`
 - `npm run db:test` — applies migrations to a local Postgres with a stubbed `auth` schema and runs the RLS checks in `supabase/tests`.
+
+## Repo
+
+GitHub: https://github.com/adrianghab/sebs-app (private). Work on `main`; CI runs typecheck, lint, build and the database tests on every push.
 
 ## Commits
 

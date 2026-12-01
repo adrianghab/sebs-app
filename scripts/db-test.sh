@@ -6,10 +6,10 @@ cd "$(dirname "$0")/.."
 
 DB="${TEST_DB:-ed_test}"
 PSQL=(psql -v ON_ERROR_STOP=1 -q -X)
-if [ -n "${PGURL:-}" ]; then PSQL+=("$PGURL"); fi
 
-run_admin() { if [ -n "${PGURL:-}" ]; then "${PSQL[@]}" -c "$1"; else sudo -u postgres "${PSQL[@]}" -c "$1"; fi; }
-run_db() { if [ -n "${PGURL:-}" ]; then "${PSQL[@]}" -d "$DB" "$@"; else sudo -u postgres "${PSQL[@]}" -d "$DB" "$@"; fi; }
+# With PGURL (CI), connect by URL; otherwise use the local postgres superuser.
+run_admin() { if [ -n "${PGURL:-}" ]; then "${PSQL[@]}" "$PGURL" -c "$1"; else sudo -u postgres "${PSQL[@]}" -c "$1"; fi; }
+run_db() { if [ -n "${PGURL:-}" ]; then "${PSQL[@]}" "${PGURL%/*}/$DB" "$@"; else sudo -u postgres "${PSQL[@]}" -d "$DB" "$@"; fi; }
 
 run_admin "drop database if exists $DB;"
 for r in anon authenticated service_role; do run_admin "drop role if exists $r;" >/dev/null 2>&1 || true; done
