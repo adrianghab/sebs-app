@@ -13,7 +13,7 @@ Build plan (source of truth for scope): https://claude.ai/artifact/GzL5DiDCy4DDE
 - Next.js 16 App Router, TypeScript, Tailwind v3, shadcn/ui (new-york)
 - Supabase: Postgres, auth (email magic link), storage, row-level security, pg_cron
 - Resend + React Email (outbound), Resend inbound (lead emails)
-- Vercel AI SDK 7 (`generateText` + `Output.object`) for lead parsing
+- No AI: lead emails become drafts via simple rules in `lib/leads.ts` (Seb decided against AI for now)
 - `xero-node` for invoices (behind `InvoiceProvider`; `manual` first)
 - Kibo UI Kanban (`components/kibo-ui/kanban`), Supabase UI Dropzone (`components/dropzone.tsx`)
 

@@ -25,7 +25,7 @@ Sign in at http://localhost:3000 with `owner@example.com` (owner) or `jonah@exam
 - `npm run db:test` runs the workflow and access-rule checks on a plain local Postgres.
 - `npm run db:types` regenerates `lib/database.types.ts` after a migration.
 
-Without `RESEND_API_KEY`, emails are printed to the dev server log instead of sent. Without `ANTHROPIC_API_KEY`, pasted or forwarded leads become drafts with the raw email as the description.
+Without `RESEND_API_KEY`, emails are printed to the dev server log instead of sent.
 
 ## Deploy
 
@@ -42,5 +42,5 @@ Without `RESEND_API_KEY`, emails are printed to the dev server log instead of se
 - Trades read jobs only through `trade_job_view`; prices and commission sit in the owner-only `job_financials` table.
 - `app/owner`, `app/trade`, `app/c/[token]`: the three audiences. Server actions call the database functions.
 - `lib/notify.ts` + `emails/templates.tsx`: notification emails (React Email, sent with Resend, `.ics` invites attached).
-- `lib/leads.ts`: lead email parsing (AI SDK + Claude Haiku). Always creates a draft for Seb to check.
+- `lib/leads.ts`: turns a lead email into a draft job (sender, phone, trade if named; Seb adds the address). No AI.
 - `lib/invoices.ts` / `lib/xero.ts`: `manual` or `xero` invoice provider.

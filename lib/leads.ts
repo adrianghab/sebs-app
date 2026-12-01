@@ -1,10 +1,5 @@
 import "server-only";
-import { generateText, Output } from "ai";
-import { anthropic } from "@ai-sdk/anthropic";
-import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
-
-const LEAD_MODEL = process.env.LEAD_MODEL ?? "claude-haiku-5-5";
 
 export type ParsedLead = {
   is_job_request: boolean;
@@ -19,54 +14,34 @@ export type ParsedLead = {
   confidence: number;
 };
 
-/** Pull a job out of a lead email. Always a draft for Seb to check; never offered automatically. */
-export async function parseLead(
+/**
+ * Pull what we can out of a lead email without AI: sender name and email, an
+ * Australian phone number, and a trade if the email names one. The address is
+ * left for Seb to fill in. Always a draft; never offered automatically.
+ */
+export function parseLead(
   email: { from: string; subject: string; text: string },
   categories: { slug: string; label: string }[],
-): Promise<ParsedLead> {
-  const fallback: ParsedLead = {
+): ParsedLead {
+  const body = `${email.subject}\n${email.text}`;
+  const senderEmail = email.from.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/)?.[0] ?? null;
+  const senderName = email.from.replace(/<[^>]*>/, "").replace(/"/g, "").trim() || null;
+  const phone = body.match(/(?:\+?61\s?|0)4\d{2}[\s-]?\d{3}[\s-]?\d{3}|\(?0[2378]\)?[\s-]?\d{4}[\s-]?\d{4}/)?.[0] ?? null;
+  const lower = body.toLowerCase();
+  const category =
+    categories.find((c) => lower.includes(c.label.toLowerCase()) || lower.includes(c.slug.replace(/_/g, " ")))?.slug ?? null;
+  return {
     is_job_request: true,
-    customer_name: null,
-    customer_email: email.from.match(/[\w.+-]+@[\w-]+\.[\w.]+/)?.[0] ?? null,
-    customer_phone: null,
+    customer_name: senderName && senderName !== senderEmail ? senderName : null,
+    customer_email: senderEmail,
+    customer_phone: phone,
     agency_name: null,
     address: null,
     suburb: null,
-    category: null,
-    description: `${email.subject}\n\n${email.text}`.trim().slice(0, 2000),
+    category,
+    description: body.trim().slice(0, 2000),
     confidence: 0,
   };
-  if (!process.env.ANTHROPIC_API_KEY) return fallback;
-
-  const slugs = categories.map((c) => c.slug) as [string, ...string[]];
-  const schema = z.object({
-    is_job_request: z.boolean().describe("True if this email asks for work on a property"),
-    customer_name: z.string().nullable().describe("The property owner or contact person"),
-    customer_email: z.string().nullable(),
-    customer_phone: z.string().nullable().describe("Australian format, as written"),
-    agency_name: z.string().nullable().describe("Real estate agency if the sender is an agent, e.g. Bell Property"),
-    address: z.string().nullable().describe("Street address of the job, without suburb"),
-    suburb: z.string().nullable().describe("Suburb, e.g. Manly, Dee Why, Freshwater"),
-    category: z.enum(slugs).nullable().describe("Best matching trade, or null if unclear"),
-    description: z.string().describe("What needs doing, written plainly for a tradesperson, 1-4 sentences"),
-    confidence: z.number().min(0).max(1).describe("How sure you are the address and trade are right"),
-  });
-
-  try {
-    const { output } = await generateText({
-      model: anthropic(LEAD_MODEL),
-      output: Output.object({ schema }),
-      system:
-        "You read job request emails for Elements Defence, an exterior cleaning business in Sydney's Northern Beaches that refers work to trades. " +
-        `Trades: ${categories.map((c) => `${c.slug} (${c.label})`).join(", ")}. ` +
-        "Extract the job. If the sender is a real estate agent, the customer is the agent's contact unless an owner is named. Never invent details: use null when missing.",
-      prompt: `From: ${email.from}\nSubject: ${email.subject}\n\n${email.text.slice(0, 8000)}`,
-    });
-    return output;
-  } catch (e) {
-    console.error("[leads] parse failed", e);
-    return fallback;
-  }
 }
 
 /**
@@ -95,7 +70,7 @@ export async function ingestLead(input: {
   if (error) throw error;
 
   const { data: cats } = await admin.from("trade_categories").select("slug, label").eq("active", true).order("sort_order");
-  const lead = await parseLead({ from: input.from, subject: input.subject, text: input.text }, cats ?? []);
+  const lead = parseLead({ from: input.from, subject: input.subject, text: input.text }, cats ?? []);
   await admin.from("inbound_emails").update({ parsed: lead as never, confidence: lead.confidence }).eq("id", inbound.id);
 
   if (!lead.is_job_request) return { jobId: null, inboundId: inbound.id };

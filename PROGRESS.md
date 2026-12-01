@@ -12,7 +12,7 @@ Update this file at the end of every step, and before a session runs out.
 | 4. Scheduling | Done | Customer link page /c/[token] (HMAC, 14 days), trade picks or proposes, customer picks alternatives, booking emails with .ics |
 | 5. On site | Done | Start, before/after photos (compressed), notes + upsell notes, problem flag, done needs after photo |
 | 6. Approval and money | Done | Approve -> invoice row + commissions (manual provider), mark paid, money page, problems page, calendar (agenda list), trades page (add trade creates login + welcome email, edit, pause, add trade types) |
-| 7. Email leads | Done (untested with live Resend + Claude keys) | `/api/inbound` verifies the Resend webhook, fetches body + image attachments, `lib/leads.ts` parses with AI SDK 7 + Claude Haiku into a draft job; "Paste a lead email" on New job uses the same pipeline (tested without AI key: fallback draft) |
+| 7. Email leads | Done (untested with live Resend) | `/api/inbound` verifies the Resend webhook, fetches body + image attachments; `lib/leads.ts` makes a draft job using simple rules (sender, phone, trade if named). **No AI** (Seb's call, 2 Dec). Paste-a-lead on New job uses the same pipeline |
 | 8. Xero | Done (untested against a real Xero org) | OAuth connect/callback with state cookie, granular scopes (`accounting.invoices accounting.contacts`), token refresh, find-or-create contact, AUTHORISED GST-inclusive invoice, emailed via Xero |
 | 9. Upsells and polish | Mostly done | Upsell note -> linked job -> upsell share; welcome dashboards; calendar; empty states; lint + build clean. Not done: service worker (manifest only), profit by service |
 
@@ -44,7 +44,6 @@ Deploy (needs accounts, see README), then test with Seb's real lead emails and a
 - Supabase project (URL, publishable key, service role key). Disable public sign-ups; enable email magic link.
 - Vercel project.
 - Resend (API key, verified sending domain, inbound address).
-- Anthropic API key (lead parsing).
 - Xero developer app (client ID/secret), Starter tier is free.
 
 ## Local dev
