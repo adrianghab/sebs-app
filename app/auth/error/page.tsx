@@ -1,51 +1,25 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Suspense } from "react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
-async function ErrorContent({
+export const metadata = { title: "Sign-in problem" };
+
+export default async function AuthErrorPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error: string }>;
+  searchParams: Promise<{ error?: string }>;
 }) {
-  const params = await searchParams;
-
+  const { error } = await searchParams;
   return (
-    <>
-      {params?.error ? (
+    <main className="flex min-h-dvh items-center justify-center p-6">
+      <div className="w-full max-w-sm space-y-4 text-center">
+        <h1 className="text-xl">That sign-in link didn&apos;t work</h1>
         <p className="text-sm text-muted-foreground">
-          Code error: {params.error}
+          {error ?? "Links expire after an hour and only work once."} Request a new one.
         </p>
-      ) : (
-        <p className="text-sm text-muted-foreground">
-          An unspecified error occurred.
-        </p>
-      )}
-    </>
-  );
-}
-
-export default function Page({
-  searchParams,
-}: {
-  searchParams: Promise<{ error: string }>;
-}) {
-  return (
-    <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
-      <div className="w-full max-w-sm">
-        <div className="flex flex-col gap-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-2xl">
-                Sorry, something went wrong.
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Suspense>
-                <ErrorContent searchParams={searchParams} />
-              </Suspense>
-            </CardContent>
-          </Card>
-        </div>
+        <Button asChild size="lg">
+          <Link href="/auth/login">Back to sign in</Link>
+        </Button>
       </div>
-    </div>
+    </main>
   );
 }

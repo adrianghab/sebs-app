@@ -18,8 +18,23 @@ create table auth.users (
   email_confirmed_at timestamptz,
   raw_app_meta_data jsonb not null default '{}',
   raw_user_meta_data jsonb not null default '{}',
+  confirmation_token text,
+  recovery_token text,
+  email_change text,
+  email_change_token_new text,
   created_at timestamptz default now(),
   updated_at timestamptz default now()
+);
+
+create table auth.identities (
+  id uuid primary key,
+  user_id uuid references auth.users (id) on delete cascade,
+  provider_id text,
+  provider text,
+  identity_data jsonb,
+  last_sign_in_at timestamptz,
+  created_at timestamptz,
+  updated_at timestamptz
 );
 
 create function auth.uid() returns uuid language sql stable as $$

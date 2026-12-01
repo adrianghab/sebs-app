@@ -7,7 +7,7 @@ Update this file at the end of every step, and before a session runs out.
 | Step | State | Notes |
 | --- | --- | --- |
 | 1. Foundations | Done | Starter, brand theme, logo/icons, schema, RLS, workflow RPCs, seed, `npm run db:test` (38 checks pass) |
-| 2. Owner pipeline | Not started | |
+| 2. Owner pipeline | Done | Board (view-only columns), job detail with next-step panel, new job form, lead photo upload, edit, cancel, money editor |
 | 3. Offers and bids | Not started | |
 | 4. Scheduling | Not started | DB side done (`customer_offer_times`, `trade_pick_time`, `trade_propose_times`, `customer_pick_time`) |
 | 5. On site | Not started | DB side done (`start_job`, `mark_job_done`, `flag_problem`) |
@@ -18,7 +18,7 @@ Update this file at the end of every step, and before a session runs out.
 
 ## Next action
 
-Step 2: shared lib (`lib/types.ts`, `lib/format.ts`, `lib/auth.ts`), app shell with role-based nav, owner board (Kibo kanban), job detail page, new job form.
+Step 3: trade pages (/trade dashboard, offer detail with quote form), offer and won emails.
 
 ## Decisions made while building (not in the plan doc)
 
@@ -46,3 +46,12 @@ Step 2: shared lib (`lib/types.ts`, `lib/format.ts`, `lib/auth.ts`), app shell w
 - Resend (API key, verified sending domain, inbound address).
 - Anthropic API key (lead parsing).
 - Xero developer app (client ID/secret), Starter tier is free.
+
+## Local dev
+
+- `sudo dockerd &` then `npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,postgres-meta`; `npx supabase db reset` reloads migrations + seed.
+- `.env.local` holds the local keys (see `.env.example`). Seed logins: owner@example.com (owner), jonah@example.com / zane@example.com / byron@example.com / coast@example.com (trades). Magic links arrive in Mailpit at http://127.0.0.1:54324.
+- Screenshots: a Playwright script signs in through Mailpit and shoots each page at phone and desktop widths (kept outside the repo in this session).
+- Board is view-only columns, not drag-and-drop: status changes must go through the workflow functions, so dragging would bypass the rules. Kibo kanban removed.
+- Own camera uploader (`components/photo-uploader.tsx`) instead of the Supabase Dropzone, because photos are compressed before upload.
+- `cacheComponents` turned off in next.config (every page here is per-user).

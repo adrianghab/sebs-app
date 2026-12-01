@@ -1,13 +1,23 @@
 -- Demo data for local development and screenshots. Do not run in production.
 -- Creates an owner, four trades, customers and a job at every status.
 
-insert into auth.users (instance_id, id, aud, role, email, email_confirmed_at, raw_user_meta_data) values
-  ('00000000-0000-0000-0000-000000000000', 'aaaaaaaa-0000-0000-0000-000000000001', 'authenticated', 'authenticated', 'owner@example.com', now(), '{"full_name":"Seb Holmes"}'),
-  ('00000000-0000-0000-0000-000000000000', 'aaaaaaaa-0000-0000-0000-000000000002', 'authenticated', 'authenticated', 'jonah@example.com', now(), '{"full_name":"Jonah Wildash"}'),
-  ('00000000-0000-0000-0000-000000000000', 'aaaaaaaa-0000-0000-0000-000000000003', 'authenticated', 'authenticated', 'zane@example.com', now(), '{"full_name":"Zane"}'),
-  ('00000000-0000-0000-0000-000000000000', 'aaaaaaaa-0000-0000-0000-000000000004', 'authenticated', 'authenticated', 'byron@example.com', now(), '{"full_name":"Byron"}'),
-  ('00000000-0000-0000-0000-000000000000', 'aaaaaaaa-0000-0000-0000-000000000005', 'authenticated', 'authenticated', 'coast@example.com', now(), '{"full_name":"Mia Coast"}')
+-- GoTrue expects empty strings (not NULL) in the token columns.
+insert into auth.users (instance_id, id, aud, role, email, email_confirmed_at, raw_user_meta_data,
+                        confirmation_token, recovery_token, email_change, email_change_token_new,
+                        created_at, updated_at) values
+  ('00000000-0000-0000-0000-000000000000', 'aaaaaaaa-0000-0000-0000-000000000001', 'authenticated', 'authenticated', 'owner@example.com', now(), '{"full_name":"Seb Holmes"}', '', '', '', '', now(), now()),
+  ('00000000-0000-0000-0000-000000000000', 'aaaaaaaa-0000-0000-0000-000000000002', 'authenticated', 'authenticated', 'jonah@example.com', now(), '{"full_name":"Jonah Wildash"}', '', '', '', '', now(), now()),
+  ('00000000-0000-0000-0000-000000000000', 'aaaaaaaa-0000-0000-0000-000000000003', 'authenticated', 'authenticated', 'zane@example.com', now(), '{"full_name":"Zane"}', '', '', '', '', now(), now()),
+  ('00000000-0000-0000-0000-000000000000', 'aaaaaaaa-0000-0000-0000-000000000004', 'authenticated', 'authenticated', 'byron@example.com', now(), '{"full_name":"Byron"}', '', '', '', '', now(), now()),
+  ('00000000-0000-0000-0000-000000000000', 'aaaaaaaa-0000-0000-0000-000000000005', 'authenticated', 'authenticated', 'coast@example.com', now(), '{"full_name":"Mia Coast"}', '', '', '', '', now(), now())
 on conflict (id) do nothing;
+
+insert into auth.identities (id, user_id, provider_id, provider, identity_data, last_sign_in_at, created_at, updated_at)
+select gen_random_uuid(), u.id, u.id::text, 'email',
+       jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true), now(), now(), now()
+from auth.users u
+where u.id::text like 'aaaaaaaa-%'
+  and not exists (select 1 from auth.identities i where i.user_id = u.id and i.provider = 'email');
 
 update public.profiles set role = 'owner' where id = 'aaaaaaaa-0000-0000-0000-000000000001';
 

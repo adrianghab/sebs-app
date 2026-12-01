@@ -1,17 +1,26 @@
 "use client";
 
+import { LogOut } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
 
-export function LogoutButton() {
+export function LogoutButton({ compact = false }: { compact?: boolean }) {
   const router = useRouter();
 
-  const logout = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
+  async function logout() {
+    await createClient().auth.signOut();
     router.push("/auth/login");
-  };
+    router.refresh();
+  }
 
-  return <Button onClick={logout}>Logout</Button>;
+  return compact ? (
+    <Button variant="ghost" size="icon" onClick={logout} aria-label="Sign out">
+      <LogOut className="size-5" />
+    </Button>
+  ) : (
+    <Button variant="outline" onClick={logout}>
+      Sign out
+    </Button>
+  );
 }
