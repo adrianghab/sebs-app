@@ -3,11 +3,16 @@ import { createClient } from "@/lib/supabase/server";
 import { requireOwner } from "@/lib/auth";
 import { dateOnly, jobRef, money } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { xeroConfigured, xeroStatus } from "@/lib/xero";
+import { Button } from "@/components/ui/button";
 
 export const metadata = { title: "Money" };
 
-export default async function MoneyPage() {
+export default async function MoneyPage({ searchParams }: { searchParams: Promise<{ xero?: string }> }) {
   await requireOwner();
+  const { xero: xeroResult } = await searchParams;
+  const xero = xeroConfigured() ? await xeroStatus() : null;
+  const provider = process.env.INVOICE_PROVIDER === "xero" ? "xero" : "manual";
   const supabase = await createClient();
   const [{ data: jobs }, { data: commissions }, { data: invoices }] = await Promise.all([
     supabase.from("jobs").select("id, status, financials:job_financials ( customer_price_cents )").neq("status", "cancelled"),
@@ -80,6 +85,25 @@ export default async function MoneyPage() {
           <p className="p-4 text-sm text-muted-foreground">Invoices appear here once you approve finished jobs.</p>
         )}
       </section>
+      <section className="rounded-lg border p-4 text-sm">
+        <h2 className="mb-1 text-base">Invoicing</h2>
+        {xeroResult === "connected" ? <p className="mb-2 font-semibold text-brand">Xero connected.</p> : null}
+        {xeroResult === "error" ? <p className="mb-2 font-semibold text-danger">Xero didn&apos;t connect. Try again.</p> : null}
+        {provider === "manual" ? (
+          <p>Invoices are recorded here and raised by you in Xero. Approving a job creates the record.</p>
+        ) : (
+          <p>Approving a job creates the invoice in Xero and emails it to the customer.</p>
+        )}
+        {xero ? (
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <span>{xero.connected ? "Xero is connected." : "Xero isn't connected yet."}</span>
+            <Button asChild variant="outline" size="sm">
+              <a href="/api/xero/connect">{xero.connected ? "Reconnect Xero" : "Connect Xero"}</a>
+            </Button>
+          </div>
+        ) : null}
+      </section>
+
       <p className="text-xs text-muted-foreground">Profit by service comes later, once there&apos;s enough history to compare.</p>
     </div>
   );

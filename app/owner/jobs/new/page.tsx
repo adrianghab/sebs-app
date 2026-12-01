@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { categories } from "@/lib/queries/owner";
 import { NewJobForm } from "./new-job-form";
+import { PasteLead } from "./paste-lead";
 
 export const metadata = { title: "New job" };
 
@@ -13,6 +14,7 @@ export default async function NewJobPage() {
   return (
     <div className="mx-auto max-w-xl">
       <h1 className="mb-4 text-2xl">New job</h1>
+      <PasteLead />
       <NewJobForm customers={customers ?? []} categories={cats.filter((c) => c.active)} />
     </div>
   );

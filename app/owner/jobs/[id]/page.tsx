@@ -108,6 +108,17 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
         ) : null}
       </Card>
 
+      {job.inbound ? (
+        <details className="rounded-lg border bg-card p-4 text-sm">
+          <summary className="cursor-pointer font-heading font-bold">Original email</summary>
+          <p className="mt-2 text-xs text-muted-foreground">
+            From {job.inbound.from_address} · {dateTime(job.inbound.received_at)}
+          </p>
+          <p className="font-semibold">{job.inbound.subject}</p>
+          <p className="mt-2 whitespace-pre-wrap text-charcoal">{String((job.inbound.raw as { text?: string } | null)?.text ?? "").slice(0, 4000)}</p>
+        </details>
+      ) : null}
+
       <Card title="Photos" action={["new", "offered", "quoted"].includes(job.status) ? <LeadPhotos jobId={job.id} /> : null}>
         <PhotoGrid photos={photos} empty="No photos yet. Two or three help trades quote properly." />
       </Card>

@@ -226,3 +226,22 @@ export async function createUpsellJob(
   refresh(data);
   return { ok: true, data: { id: data } };
 }
+
+// ---------------------------------------------------------------------------
+// Paste a lead email (same pipeline as the inbound webhook)
+// ---------------------------------------------------------------------------
+export async function pasteLead(text: string): Promise<ActionResult<{ id: string }>> {
+  await requireOwner();
+  if (text.trim().length < 20) return { ok: false, error: "Paste the whole email" };
+  const { ingestLead } = await import("@/lib/leads");
+  const from = text.match(/^from:\s*(.+)$/im)?.[1]?.trim() ?? "pasted";
+  const subject = text.match(/^subject:\s*(.+)$/im)?.[1]?.trim() ?? "";
+  try {
+    const res = await ingestLead({ providerId: null, from, subject, text, raw: { pasted: true, text } });
+    if (!res.jobId) return { ok: false, error: "That doesn't look like a job request" };
+    refresh(res.jobId);
+    return { ok: true, data: { id: res.jobId } };
+  } catch (e) {
+    return fail(e);
+  }
+}

@@ -59,6 +59,7 @@ export async function jobDetail(id: string) {
        photos:job_photos ( * ),
        notes:job_notes!job_notes_job_id_fkey ( *, author:profiles!job_notes_author_id_fkey ( full_name ) ),
        invoice:invoices ( * ),
+       inbound:inbound_emails!jobs_inbound_email_id_fkey ( from_address, subject, received_at, raw ),
        commissions ( * )`,
     )
     .eq("id", id)
