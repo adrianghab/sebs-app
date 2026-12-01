@@ -1,0 +1,96 @@
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/server";
+import { requireOwner } from "@/lib/auth";
+import { dateOnly, jobRef, money } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+export const metadata = { title: "Money" };
+
+export default async function MoneyPage() {
+  await requireOwner();
+  const supabase = await createClient();
+  const [{ data: jobs }, { data: commissions }, { data: invoices }] = await Promise.all([
+    supabase.from("jobs").select("id, status, financials:job_financials ( customer_price_cents )").neq("status", "cancelled"),
+    supabase.from("commissions").select("kind, amount_cents, status, trade:trades ( business_name )"),
+    supabase
+      .from("invoices")
+      .select("id, amount_cents, status, provider, sent_at, paid_at, created_at, job:jobs ( id, ref, address, customer:customers ( name ) )")
+      .order("created_at", { ascending: false })
+      .limit(50),
+  ]);
+
+  const sum = (xs: (number | null | undefined)[]) => xs.reduce<number>((a, b) => a + (b ?? 0), 0);
+  const priceOf = (statuses: string[]) =>
+    sum((jobs ?? []).filter((j) => statuses.includes(j.status)).map((j) => j.financials?.customer_price_cents));
+
+  const booked = priceOf(["accepted", "scheduled", "in_progress", "done"]);
+  const outstanding = sum((invoices ?? []).filter((i) => i.status !== "paid" && i.status !== "void").map((i) => i.amount_cents));
+  const startOfMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
+  const paidThisMonth = sum((invoices ?? []).filter((i) => i.paid_at && i.paid_at >= startOfMonth).map((i) => i.amount_cents));
+  const referral = (commissions ?? []).filter((c) => c.kind === "referral");
+  const earned = sum(referral.filter((c) => c.status !== "void").map((c) => c.amount_cents));
+  const earnedDue = sum(referral.filter((c) => c.status === "due" || c.status === "settled").map((c) => c.amount_cents));
+  const owed = (commissions ?? []).filter((c) => c.kind === "upsell_share" && c.status !== "settled" && c.status !== "void");
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl">Money</h1>
+      <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Tile label="Booked work (customer price)" value={money(booked)} />
+        <Tile label="Invoiced, not paid" value={money(outstanding)} tone={outstanding ? "warn" : undefined} />
+        <Tile label="Paid this month" value={money(paidThisMonth)} />
+        <Tile label="Your commission" value={money(earned)} sub={`${money(earnedDue)} from paid jobs`} tone="brand" />
+      </dl>
+
+      {owed.length ? (
+        <section className="rounded-lg border p-4">
+          <h2 className="mb-2 text-base">Upsell shares you owe</h2>
+          <ul className="space-y-1 text-sm">
+            {owed.map((c, i) => (
+              <li key={i} className="flex justify-between">
+                <span>
+                  {c.trade?.business_name} <span className="text-muted-foreground">({c.status === "due" ? "customer paid" : "waiting on payment"})</span>
+                </span>
+                <strong>{money(c.amount_cents)}</strong>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section className="rounded-lg border">
+        <h2 className="border-b p-4 text-base">Invoices</h2>
+        {invoices?.length ? (
+          <ul className="divide-y">
+            {invoices.map((inv) => (
+              <li key={inv.id} className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm">
+                <div>
+                  <Link href={`/owner/jobs/${inv.job?.id}`} className="font-semibold hover:text-brand">
+                    {jobRef(inv.job?.ref)} · {inv.job?.customer?.name ?? inv.job?.address}
+                  </Link>
+                  <p className="text-xs text-muted-foreground">
+                    {inv.paid_at ? `Paid ${dateOnly(inv.paid_at)}` : inv.sent_at ? `Sent ${dateOnly(inv.sent_at)}` : inv.provider === "manual" ? "Raise this one in Xero" : "Draft"}
+                  </p>
+                </div>
+                <span className={cn("font-bold", inv.status === "paid" && "text-brand")}>{money(inv.amount_cents)}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="p-4 text-sm text-muted-foreground">Invoices appear here once you approve finished jobs.</p>
+        )}
+      </section>
+      <p className="text-xs text-muted-foreground">Profit by service comes later, once there&apos;s enough history to compare.</p>
+    </div>
+  );
+}
+
+function Tile({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: "brand" | "warn" }) {
+  return (
+    <div className={cn("rounded-lg border p-4", tone === "brand" && "border-brand bg-brand text-primary-foreground", tone === "warn" && "border-warning/50")}>
+      <dt className={cn("text-xs", tone === "brand" ? "text-primary-foreground/80" : "text-muted-foreground")}>{label}</dt>
+      <dd className="font-heading text-2xl font-bold">{value}</dd>
+      {sub ? <p className={cn("text-xs", tone === "brand" ? "text-primary-foreground/80" : "text-muted-foreground")}>{sub}</p> : null}
+    </div>
+  );
+}

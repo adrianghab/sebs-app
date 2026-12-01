@@ -175,3 +175,22 @@ export function TimesReadyEmail({ name, address }: { name: string; address: stri
     </Layout>
   );
 }
+
+export function TradeWelcomeEmail({ name, business }: { name: string; business: string }) {
+  return (
+    <Layout preview="You're set up on the Elements Defence app">
+      <Heading style={h}>Welcome aboard, {name}</Heading>
+      <Text style={p}>
+        {business} is set up to get jobs from Elements Defence. When a job in your trade comes in, you&apos;ll get an email, quote it from
+        your phone, and pick a time with the customer. No passwords: sign in with your email and we&apos;ll send you a link.
+      </Text>
+      <Section style={{ margin: "20px 0" }}>
+        <Button href={`${SITE}/auth/login`} style={btn}>
+          Open the app
+        </Button>
+      </Section>
+      <Text style={{ ...p, color: CHARCOAL, fontSize: 13 }}>Tip: once you&apos;re in, use your browser&apos;s &quot;Add to Home Screen&quot; so it opens like an app.</Text>
+      <Signoff />
+    </Layout>
+  );
+}

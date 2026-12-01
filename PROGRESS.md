@@ -11,14 +11,14 @@ Update this file at the end of every step, and before a session runs out.
 | 3. Offers and bids | Done | Trade home (new offers, your jobs, quoted), trade job page with quote/decline, sealed bids, offer + won emails |
 | 4. Scheduling | Done | Customer link page /c/[token] (HMAC, 14 days), trade picks or proposes, customer picks alternatives, booking emails with .ics |
 | 5. On site | Done | Start, before/after photos (compressed), notes + upsell notes, problem flag, done needs after photo |
-| 6. Approval and money | Not started | DB side done (`approve_job`, `mark_job_paid`) |
+| 6. Approval and money | Done | Approve -> invoice row + commissions (manual provider), mark paid, money page, problems page, calendar (agenda list), trades page (add trade creates login + welcome email, edit, pause, add trade types) |
 | 7. Email leads | Not started | |
 | 8. Xero | Not started | |
 | 9. Upsells and polish | Not started | DB side done (`create_upsell_job`) |
 
 ## Next action
 
-Step 6: problems page, money page, trades page (invite + edit trades), calendar view.
+Step 7: inbound lead emails (Resend webhook -> AI parse -> draft job for review).
 
 ## Decisions made while building (not in the plan doc)
 
@@ -56,3 +56,4 @@ Step 6: problems page, money page, trades page (invite + edit trades), calendar 
 - Own camera uploader (`components/photo-uploader.tsx`) instead of the Supabase Dropzone, because photos are compressed before upload.
 - `cacheComponents` turned off in next.config (every page here is per-user).
 - Browser smoke run (Playwright, outside repo) passes the whole lifecycle: owner creates + offers -> 2 roofers quote -> owner picks -> customer link offers times -> trade books, starts, uploads after photo, notes upsell, done -> owner approves -> paid. 6 notification emails generated.
+- Calendar is an agenda list grouped by Sydney day instead of Schedule-X: reads better on a phone and needs no extra library. Trades are added with admin createUser + our own welcome email (Supabase invite links use a different redirect flow).
