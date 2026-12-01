@@ -1,0 +1,169 @@
+import "server-only";
+import { createElement } from "react";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { bookingInvite, sendEmail } from "@/lib/email";
+import { customerLinkUrl } from "@/lib/customer-link";
+import { firstName, jobRef, timeWindow } from "@/lib/format";
+import {
+  AlternativeTimesEmail,
+  BookingConfirmedEmail,
+  JobWonEmail,
+  NewOfferEmail,
+  TimesReadyEmail,
+} from "@/emails/templates";
+
+/**
+ * Notification emails. Each one is best effort: a failed email never undoes the
+ * workflow step that triggered it, it is only logged.
+ */
+async function jobWithPeople(jobId: string) {
+  const admin = createAdminClient();
+  const { data } = await admin
+    .from("jobs")
+    .select(
+      `id, ref, address, suburb, description, category, scheduled_start, scheduled_end,
+       customer:customers ( name, email ),
+       category_row:trade_categories ( label ),
+       trade:trades!jobs_assigned_trade_id_fkey ( business_name, profile:profiles ( full_name, email ) )`,
+    )
+    .eq("id", jobId)
+    .single();
+  return data;
+}
+
+function log(what: string, res: { ok: boolean; error?: string }) {
+  if (!res.ok) console.error(`[notify] ${what} failed: ${res.error}`);
+}
+
+export async function notifyNewOffer(jobId: string) {
+  const admin = createAdminClient();
+  const job = await jobWithPeople(jobId);
+  if (!job) return;
+  const { data: offers } = await admin
+    .from("job_offers")
+    .select("trade:trades ( profile:profiles ( full_name, email ) )")
+    .eq("job_id", jobId)
+    .eq("status", "offered");
+  const category = job.category_row?.label ?? "Trade";
+  await Promise.all(
+    (offers ?? []).map(async (o) => {
+      const to = o.trade?.profile?.email;
+      if (!to) return;
+      log(
+        "new offer",
+        await sendEmail({
+          to,
+          subject: `New ${category.toLowerCase()} job in ${job.suburb ?? "the Northern Beaches"}`,
+          react: createElement(NewOfferEmail, {
+            name: firstName(o.trade?.profile?.full_name),
+            category,
+            suburb: job.suburb ?? job.address,
+            description: job.description,
+          }),
+        }),
+      );
+    }),
+  );
+}
+
+export async function notifyWon(jobId: string) {
+  const job = await jobWithPeople(jobId);
+  const to = job?.trade?.profile?.email;
+  if (!job || !to) return;
+  log(
+    "won",
+    await sendEmail({
+      to,
+      subject: `The job at ${job.address} is yours`,
+      react: createElement(JobWonEmail, {
+        name: firstName(job.trade?.profile?.full_name),
+        category: job.category_row?.label ?? "trade",
+        address: job.address,
+      }),
+    }),
+  );
+}
+
+export async function notifyTimesReady(jobId: string) {
+  const job = await jobWithPeople(jobId);
+  const to = job?.trade?.profile?.email;
+  if (!job || !to) return;
+  log(
+    "times ready",
+    await sendEmail({
+      to,
+      subject: `Pick a time: ${job.address}`,
+      react: createElement(TimesReadyEmail, { name: firstName(job.trade?.profile?.full_name), address: job.address }),
+    }),
+  );
+}
+
+export async function notifyAlternatives(jobId: string) {
+  const job = await jobWithPeople(jobId);
+  const to = job?.customer?.email;
+  if (!job || !to) return;
+  log(
+    "alternatives",
+    await sendEmail({
+      to,
+      subject: `${job.trade?.business_name ?? "Your tradie"} suggested new times`,
+      react: createElement(AlternativeTimesEmail, {
+        name: firstName(job.customer?.name),
+        trade: job.trade?.business_name ?? "Your tradie",
+        url: customerLinkUrl(job.id),
+      }),
+    }),
+  );
+}
+
+export async function notifyBooked(jobId: string) {
+  const job = await jobWithPeople(jobId);
+  if (!job?.scheduled_start || !job.scheduled_end) return;
+  const when = timeWindow(job.scheduled_start, job.scheduled_end);
+  const trade = job.trade?.business_name ?? "Your tradie";
+  const category = job.category_row?.label ?? "Job";
+  const invite = bookingInvite({
+    jobRef: jobRef(job.ref),
+    title: `${category}: ${job.address}`,
+    address: job.address,
+    description: job.description,
+    start: job.scheduled_start,
+    end: job.scheduled_end,
+  });
+  const attachments = invite ? [invite] : undefined;
+
+  if (job.customer?.email) {
+    log(
+      "booked (customer)",
+      await sendEmail({
+        to: job.customer.email,
+        subject: `Booked: ${when}`,
+        react: createElement(BookingConfirmedEmail, {
+          name: firstName(job.customer.name),
+          trade,
+          address: job.address,
+          when,
+          forTrade: false,
+        }),
+        attachments,
+      }),
+    );
+  }
+  if (job.trade?.profile?.email) {
+    log(
+      "booked (trade)",
+      await sendEmail({
+        to: job.trade.profile.email,
+        subject: `Booked: ${job.address}, ${when}`,
+        react: createElement(BookingConfirmedEmail, {
+          name: firstName(job.trade.profile.full_name),
+          trade,
+          address: job.address,
+          when,
+          forTrade: true,
+        }),
+        attachments,
+      }),
+    );
+  }
+}

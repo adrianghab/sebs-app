@@ -74,13 +74,15 @@ export function NavLinks({ items, variant }: { items: NavItem[]; variant: "top" 
                 active && "text-brand",
               )}
             >
-              <Icon className="size-6" aria-hidden />
+              <span className="relative">
+                <Icon className="size-6" aria-hidden />
+                {item.badge ? (
+                  <span className="absolute -right-3 -top-1.5 min-w-5 rounded-full bg-warning px-1 text-center text-[10px] text-surface">
+                    {item.badge}
+                  </span>
+                ) : null}
+              </span>
               {item.label}
-              {item.badge ? (
-                <span className="absolute right-[22%] top-2 min-w-5 rounded-full bg-warning px-1 text-center text-[10px] text-surface">
-                  {item.badge}
-                </span>
-              ) : null}
             </Link>
           </li>
         );

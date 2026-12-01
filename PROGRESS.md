@@ -8,9 +8,9 @@ Update this file at the end of every step, and before a session runs out.
 | --- | --- | --- |
 | 1. Foundations | Done | Starter, brand theme, logo/icons, schema, RLS, workflow RPCs, seed, `npm run db:test` (38 checks pass) |
 | 2. Owner pipeline | Done | Board (view-only columns), job detail with next-step panel, new job form, lead photo upload, edit, cancel, money editor |
-| 3. Offers and bids | Not started | |
-| 4. Scheduling | Not started | DB side done (`customer_offer_times`, `trade_pick_time`, `trade_propose_times`, `customer_pick_time`) |
-| 5. On site | Not started | DB side done (`start_job`, `mark_job_done`, `flag_problem`) |
+| 3. Offers and bids | Done | Trade home (new offers, your jobs, quoted), trade job page with quote/decline, sealed bids, offer + won emails |
+| 4. Scheduling | Done | Customer link page /c/[token] (HMAC, 14 days), trade picks or proposes, customer picks alternatives, booking emails with .ics |
+| 5. On site | Done | Start, before/after photos (compressed), notes + upsell notes, problem flag, done needs after photo |
 | 6. Approval and money | Not started | DB side done (`approve_job`, `mark_job_paid`) |
 | 7. Email leads | Not started | |
 | 8. Xero | Not started | |
@@ -18,7 +18,7 @@ Update this file at the end of every step, and before a session runs out.
 
 ## Next action
 
-Step 3: trade pages (/trade dashboard, offer detail with quote form), offer and won emails.
+Step 6: problems page, money page, trades page (invite + edit trades), calendar view.
 
 ## Decisions made while building (not in the plan doc)
 
@@ -55,3 +55,4 @@ Step 3: trade pages (/trade dashboard, offer detail with quote form), offer and 
 - Board is view-only columns, not drag-and-drop: status changes must go through the workflow functions, so dragging would bypass the rules. Kibo kanban removed.
 - Own camera uploader (`components/photo-uploader.tsx`) instead of the Supabase Dropzone, because photos are compressed before upload.
 - `cacheComponents` turned off in next.config (every page here is per-user).
+- Browser smoke run (Playwright, outside repo) passes the whole lifecycle: owner creates + offers -> 2 roofers quote -> owner picks -> customer link offers times -> trade books, starts, uploads after photo, notes upsell, done -> owner approves -> paid. 6 notification emails generated.

@@ -6,6 +6,8 @@ import { requireOwner } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { fail, type ActionResult } from "@/lib/actions";
 import { parseMoney } from "@/lib/format";
+import { after } from "next/server";
+import { notifyNewOffer, notifyWon } from "@/lib/notify";
 
 const jobPath = (id: string) => `/owner/jobs/${id}`;
 
@@ -120,6 +122,7 @@ export async function offerJob(jobId: string): Promise<ActionResult<{ count: num
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("offer_job", { p_job_id: jobId });
   if (error) return fail(error);
+  after(() => notifyNewOffer(jobId));
   refresh(jobId);
   return { ok: true, data: { count: data } };
 }
@@ -131,6 +134,7 @@ export async function pickWinner(jobId: string, offerId: string, customerPrice: 
   const supabase = await createClient();
   const { error } = await supabase.rpc("pick_winner", { p_offer_id: offerId, p_customer_price_cents: cents });
   if (error) return fail(error);
+  after(() => notifyWon(jobId));
   refresh(jobId);
   return { ok: true };
 }
