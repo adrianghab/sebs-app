@@ -211,3 +211,39 @@ export function ReviewRequestEmail({ name, trade, url }: { name: string; trade: 
     </Layout>
   );
 }
+
+export function AgentRequestEmail({ agent, address, description, url }: { agent: string; address: string; description: string; url: string }) {
+  return (
+    <Layout preview={`New request from ${agent}`}>
+      <Heading style={h}>New request from {agent}</Heading>
+      <Text style={p}>
+        <strong>{address}</strong>
+        <br />
+        {description}
+      </Text>
+      <Section style={{ margin: "20px 0" }}>
+        <Button href={url} style={btn}>
+          Open the job
+        </Button>
+      </Section>
+    </Layout>
+  );
+}
+
+export function AgentWelcomeEmail({ name }: { name: string }) {
+  return (
+    <Layout preview="Send jobs to Elements Defence from your phone">
+      <Heading style={h}>Hi {name}, you&apos;re set up</Heading>
+      <Text style={p}>
+        You can now send jobs straight to Elements Defence: the address, what needs doing and a few photos. You&apos;ll see each job&apos;s
+        progress, booking time and cost in one place. No passwords: sign in with your email and we&apos;ll send you a link.
+      </Text>
+      <Section style={{ margin: "20px 0" }}>
+        <Button href={`${SITE}/auth/login`} style={btn}>
+          Open the app
+        </Button>
+      </Section>
+      <Signoff />
+    </Layout>
+  );
+}

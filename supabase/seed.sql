@@ -115,3 +115,18 @@ insert into public.job_notes (job_id, author_id, kind, body) values
    'Downpipe bracket on the east side needs a part. Back Thursday.'),
   ('dddddddd-0000-0000-0000-000000000007', 'aaaaaaaa-0000-0000-0000-000000000004', 'upsell',
    'Retaining wall behind the garden bed is leaning. Worth getting a carpenter or landscaper to look.');
+
+-- Agent login for Bell Property (Kate).
+insert into auth.users (instance_id, id, aud, role, email, email_confirmed_at, raw_user_meta_data,
+                        confirmation_token, recovery_token, email_change, email_change_token_new, created_at, updated_at)
+values ('00000000-0000-0000-0000-000000000000', 'aaaaaaaa-0000-0000-0000-000000000006', 'authenticated', 'authenticated',
+        'kate@example.com', now(), '{"full_name":"Kate (Bell Property)"}', '', '', '', '', now(), now())
+on conflict (id) do nothing;
+insert into auth.identities (id, user_id, provider_id, provider, identity_data, last_sign_in_at, created_at, updated_at)
+select gen_random_uuid(), u.id, u.id::text, 'email', jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true), now(), now(), now()
+from auth.users u where u.id = 'aaaaaaaa-0000-0000-0000-000000000006'
+  and not exists (select 1 from auth.identities i where i.user_id = u.id);
+update public.profiles set role = 'agent' where id = 'aaaaaaaa-0000-0000-0000-000000000006';
+insert into public.agents (profile_id, customer_id)
+values ('aaaaaaaa-0000-0000-0000-000000000006', 'cccccccc-0000-0000-0000-000000000002')
+on conflict (profile_id) do nothing;

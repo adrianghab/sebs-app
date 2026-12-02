@@ -3,7 +3,7 @@ import { requireOwner } from "@/lib/auth";
 import { categories } from "@/lib/queries/owner";
 import { dateOnly } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { AddCategoryForm, TradeDialog } from "./trades-client";
+import { AddAgentDialog, AddCategoryForm, AgentActiveToggle, TradeDialog } from "./trades-client";
 
 export const metadata = { title: "Trades" };
 
@@ -15,6 +15,10 @@ export default async function TradesPage() {
     categories(),
     supabase.from("job_offers").select("trade_id, status"),
   ]);
+  const { data: agents } = await supabase
+    .from("agents")
+    .select("id, active, profile:profiles ( full_name, email ), customer:customers ( agency_name )")
+    .order("created_at");
   const label = new Map(cats.map((c) => [c.slug, c.label]));
   const stats = new Map<string, { won: number; quoted: number }>();
   for (const o of offers ?? []) {
@@ -30,7 +34,7 @@ export default async function TradesPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl">Trades</h1>
+        <h1 className="text-2xl">Trades and agents</h1>
         <TradeDialog categories={activeCats} />
       </div>
 
@@ -72,6 +76,27 @@ export default async function TradesPage() {
           );
         })}
       </ul>
+
+      <section className="rounded-lg border p-4">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h2 className="text-base">Real estate agents</h2>
+          <AddAgentDialog />
+        </div>
+        {agents?.length ? (
+          <ul className="divide-y">
+            {agents.map((a) => (
+              <li key={a.id} className={cn("flex flex-wrap items-center justify-between gap-2 py-2 text-sm", !a.active && "opacity-60")}>
+                <span>
+                  <span className="font-semibold">{a.profile?.full_name}</span> · {a.customer?.agency_name} · {a.profile?.email}
+                </span>
+                <AgentActiveToggle id={a.id} active={a.active} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-muted-foreground">Agents can send jobs in and track them. Add one to try it.</p>
+        )}
+      </section>
 
       <section className="rounded-lg border p-4">
         <h2 className="mb-2 text-base">Trade types</h2>

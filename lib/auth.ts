@@ -43,9 +43,17 @@ export async function requireTrade(): Promise<Session & { trade: Trade }> {
   return session as Session & { trade: Trade };
 }
 
+export async function requireAgent(): Promise<Session> {
+  const session = await getSession();
+  if (!session) redirect("/auth/login");
+  if (session.profile.role !== "agent") redirect("/");
+  return session;
+}
+
 export function homeFor(session: Session | null): string {
   if (!session) return "/auth/login";
   if (session.profile.role === "owner") return "/owner";
+  if (session.profile.role === "agent") return "/agent";
   if (session.trade?.active) return "/trade";
   return "/auth/no-access";
 }

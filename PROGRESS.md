@@ -25,6 +25,7 @@ https://github.com/adrianghab/sebs-app (private), branch `main`. CI (`.github/wo
 - Insurance alerts: active trades with missing/expired/within-30-days insurance show on Problems (counted in the badge).
 - Earnings by service on Money (invoiced + paid jobs grouped by trade category).
 - Customer ratings: after Mark paid, the customer gets a rating link (`/r/[token]`, 60 days). Everyone sees the same thank-you and the same Google review link (`GOOGLE_REVIEW_URL`) whatever they rate, so no review gating. Ratings of 4 or below go to Problems until Seb marks them followed up. Table `job_reviews`, function `customer_rate_job` (service role only).
+- Real estate agent logins (`/agent`): agent submits a job (address, trade, description, photos, or ticks "send someone to inspect"), sees status in plain English, booking time, trade and the price they pay. Never sees trade quotes or commission. Owner adds/pauses agents on Trades page; Seb gets an email per request. Table `agents` (login -> customer record), view `agent_job_view`, function `agent_submit_job`. Seed agent: kate@example.com (Bell Property).
 - Owner can edit customer details and reassign a booked job to another trade. Branded sign-in email template.
 
 ## Deploy status (2 Dec)

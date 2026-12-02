@@ -207,6 +207,27 @@ select t.ok((select rating = 3 from public.job_reviews), 'owner sees the 3-star 
 select public.follow_up_review((select id from public.job_reviews));
 select t.ok((select followed_up_at is not null from public.job_reviews), 'owner marks it followed up');
 
+-- Agents ------------------------------------------------------------------------------------
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000e1', 'kate@agency.test', '{"full_name":"Kate Agent"}');
+update public.profiles set role = 'agent' where email = 'kate@agency.test';
+insert into public.agents (profile_id, customer_id)
+values ('00000000-0000-0000-0000-0000000000e1', '20000000-0000-0000-0000-000000000001');
+set role authenticated;
+select t.as_user('00000000-0000-0000-0000-0000000000e1');
+select t.ok((select count(*) >= 1 from public.agent_job_view), 'agent sees jobs for their customer record');
+select t.ok((select price_cents = 3000000 from public.agent_job_view where ref = (select min(ref) from public.agent_job_view)), 'agent sees the price they pay');
+select t.ok((select count(*) = 0 from public.jobs), 'agent cannot read the jobs table');
+select t.ok((select count(*) = 0 from public.job_offers), 'agent cannot see trade quotes');
+select t.ok((select count(*) = 0 from public.job_financials), 'agent cannot read commission');
+select public.agent_submit_job('8 Agent Ave', 'Freshwater', 'Tenant reports leaking tap', 'plumbing');
+select t.ok((select count(*) = 1 from public.agent_job_view where address = '8 Agent Ave' and status = 'new'), 'agent submits a job as a new lead');
+select t.as_user('00000000-0000-0000-0000-0000000000a1');
+select t.ok((select count(*) = 0 from public.agent_job_view), 'trades see nothing in the agent view');
+select t.as_user('00000000-0000-0000-0000-00000000000a');
+select t.ok((select attention_reason is not null and source = 'agent' from public.jobs where address = '8 Agent Ave'), 'owner sees the agent request flagged');
+
 -- Role escalation and anon ---------------------------------------------------------------
 select t.as_user('00000000-0000-0000-0000-0000000000a1');
 do $$ begin

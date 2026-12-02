@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Field, inputClass } from "@/components/field";
 import { cn } from "@/lib/utils";
-import { addCategory, addTrade, updateTrade } from "./actions";
+import { addAgent, addCategory, addTrade, setAgentActive, updateTrade } from "./actions";
 
 type Category = { slug: string; label: string };
 type Trade = {
@@ -157,5 +157,77 @@ export function AddCategoryForm() {
         Add
       </Button>
     </form>
+  );
+}
+
+export function AddAgentDialog() {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [pending, start] = useTransition();
+  const [v, setV] = useState({ fullName: "", email: "", agencyName: "", phone: "" });
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button variant="outline">
+          <Plus className="size-4" /> Add agent
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Add a real estate agent</DialogTitle>
+        </DialogHeader>
+        <div className="grid gap-3">
+          <Field label="Name" htmlFor="ag-name">
+            <Input id="ag-name" className={inputClass} value={v.fullName} onChange={(e) => setV({ ...v, fullName: e.target.value })} />
+          </Field>
+          <Field label="Email" htmlFor="ag-email" hint="They sign in with this. No password.">
+            <Input id="ag-email" type="email" className={inputClass} value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} />
+          </Field>
+          <Field label="Agency" htmlFor="ag-agency">
+            <Input id="ag-agency" className={inputClass} placeholder="Bell Property" value={v.agencyName} onChange={(e) => setV({ ...v, agencyName: e.target.value })} />
+          </Field>
+          <Field label="Mobile" htmlFor="ag-phone">
+            <Input id="ag-phone" type="tel" className={inputClass} value={v.phone} onChange={(e) => setV({ ...v, phone: e.target.value })} />
+          </Field>
+        </div>
+        <DialogFooter>
+          <Button
+            disabled={pending}
+            onClick={() =>
+              start(async () => {
+                const res = await addAgent(v);
+                if (!res.ok) return void toast.error(res.error);
+                toast.success(`${v.fullName} added. Welcome email sent.`);
+                setOpen(false);
+                router.refresh();
+              })
+            }
+          >
+            {pending ? "Saving…" : "Add and send welcome email"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function AgentActiveToggle({ id, active }: { id: string; active: boolean }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      disabled={pending}
+      onClick={() =>
+        start(async () => {
+          const res = await setAgentActive(id, !active);
+          if (!res.ok) return void toast.error(res.error);
+          router.refresh();
+        })
+      }
+    >
+      {active ? "Pause" : "Turn back on"}
+    </Button>
   );
 }

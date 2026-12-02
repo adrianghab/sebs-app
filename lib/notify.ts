@@ -5,6 +5,7 @@ import { bookingInvite, sendEmail } from "@/lib/email";
 import { customerLinkUrl, reviewLinkUrl } from "@/lib/customer-link";
 import { firstName, jobRef, timeWindow } from "@/lib/format";
 import {
+  AgentRequestEmail,
   AlternativeTimesEmail,
   BookingConfirmedEmail,
   JobWonEmail,
@@ -185,4 +186,24 @@ export async function notifyReviewRequest(jobId: string) {
   });
   log("review request", res);
   if (res.ok) await createAdminClient().from("jobs").update({ review_requested_at: new Date().toISOString() }).eq("id", jobId);
+}
+
+/** Tell the owner(s) an agent has submitted a job. */
+export async function notifyAgentRequest(jobId: string, agentName: string) {
+  const admin = createAdminClient();
+  const [{ data: job }, { data: owners }] = await Promise.all([
+    admin.from("jobs").select("id, address, suburb, description").eq("id", jobId).single(),
+    admin.from("profiles").select("email").eq("role", "owner"),
+  ]);
+  const to = (owners ?? []).map((o) => o.email).filter((e): e is string => !!e);
+  if (!job || !to.length) return;
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  log(
+    "agent request",
+    await sendEmail({
+      to,
+      subject: `New request: ${job.address}${job.suburb ? `, ${job.suburb}` : ""}`,
+      react: createElement(AgentRequestEmail, { agent: agentName, address: job.address, description: job.description, url: `${site}/owner/jobs/${job.id}` }),
+    }),
+  );
 }

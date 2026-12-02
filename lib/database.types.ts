@@ -34,6 +34,46 @@ export type Database = {
   };
   public: {
     Tables: {
+      agents: {
+        Row: {
+          active: boolean;
+          created_at: string;
+          customer_id: string;
+          id: string;
+          profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          active?: boolean;
+          created_at?: string;
+          customer_id: string;
+          id?: string;
+          profile_id: string;
+        };
+        Update: {
+          active?: boolean;
+          created_at?: string;
+          customer_id?: string;
+          id?: string;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "agents_customer_id_fkey";
+            columns: ["customer_id"];
+            isOneToOne: false;
+            referencedRelation: "customers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "agents_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: true;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       commissions: {
         Row: {
           amount_cents: number;
@@ -70,6 +110,13 @@ export type Database = {
           trade_id?: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: "commissions_job_id_fkey";
+            columns: ["job_id"];
+            isOneToOne: false;
+            referencedRelation: "agent_job_view";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "commissions_job_id_fkey";
             columns: ["job_id"];
@@ -176,6 +223,13 @@ export type Database = {
             foreignKeyName: "inbound_emails_job_fk";
             columns: ["job_id"];
             isOneToOne: false;
+            referencedRelation: "agent_job_view";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "inbound_emails_job_fk";
+            columns: ["job_id"];
+            isOneToOne: false;
             referencedRelation: "jobs";
             referencedColumns: ["id"];
           },
@@ -259,6 +313,13 @@ export type Database = {
             foreignKeyName: "invoices_job_id_fkey";
             columns: ["job_id"];
             isOneToOne: true;
+            referencedRelation: "agent_job_view";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "invoices_job_id_fkey";
+            columns: ["job_id"];
+            isOneToOne: true;
             referencedRelation: "jobs";
             referencedColumns: ["id"];
           },
@@ -295,6 +356,13 @@ export type Database = {
           upsell_share_pct?: number;
         };
         Relationships: [
+          {
+            foreignKeyName: "job_financials_job_id_fkey";
+            columns: ["job_id"];
+            isOneToOne: true;
+            referencedRelation: "agent_job_view";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "job_financials_job_id_fkey";
             columns: ["job_id"];
@@ -358,6 +426,13 @@ export type Database = {
             foreignKeyName: "job_notes_job_id_fkey";
             columns: ["job_id"];
             isOneToOne: false;
+            referencedRelation: "agent_job_view";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "job_notes_job_id_fkey";
+            columns: ["job_id"];
+            isOneToOne: false;
             referencedRelation: "jobs";
             referencedColumns: ["id"];
           },
@@ -373,6 +448,13 @@ export type Database = {
             columns: ["resolved_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "job_notes_upsell_job_id_fkey";
+            columns: ["upsell_job_id"];
+            isOneToOne: false;
+            referencedRelation: "agent_job_view";
             referencedColumns: ["id"];
           },
           {
@@ -428,6 +510,13 @@ export type Database = {
             foreignKeyName: "job_offers_job_id_fkey";
             columns: ["job_id"];
             isOneToOne: false;
+            referencedRelation: "agent_job_view";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "job_offers_job_id_fkey";
+            columns: ["job_id"];
+            isOneToOne: false;
             referencedRelation: "jobs";
             referencedColumns: ["id"];
           },
@@ -474,6 +563,13 @@ export type Database = {
           uploaded_by?: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: "job_photos_job_id_fkey";
+            columns: ["job_id"];
+            isOneToOne: false;
+            referencedRelation: "agent_job_view";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "job_photos_job_id_fkey";
             columns: ["job_id"];
@@ -535,6 +631,13 @@ export type Database = {
             columns: ["followed_up_by"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "job_reviews_job_id_fkey";
+            columns: ["job_id"];
+            isOneToOne: true;
+            referencedRelation: "agent_job_view";
             referencedColumns: ["id"];
           },
           {
@@ -701,6 +804,13 @@ export type Database = {
             foreignKeyName: "jobs_parent_job_id_fkey";
             columns: ["parent_job_id"];
             isOneToOne: false;
+            referencedRelation: "agent_job_view";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "jobs_parent_job_id_fkey";
+            columns: ["parent_job_id"];
+            isOneToOne: false;
             referencedRelation: "jobs";
             referencedColumns: ["id"];
           },
@@ -775,6 +885,13 @@ export type Database = {
           starts_at?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "time_options_job_id_fkey";
+            columns: ["job_id"];
+            isOneToOne: false;
+            referencedRelation: "agent_job_view";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "time_options_job_id_fkey";
             columns: ["job_id"];
@@ -869,6 +986,33 @@ export type Database = {
       };
     };
     Views: {
+      agent_job_view: {
+        Row: {
+          address: string;
+          category: string | null;
+          created_at: string;
+          description: string;
+          id: string;
+          price_cents: number | null;
+          ref: number;
+          scheduled_end: string | null;
+          scheduled_start: string | null;
+          status: string | null;
+          suburb: string | null;
+          trade_name: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "jobs_category_fkey";
+            columns: ["category"];
+            isOneToOne: false;
+            referencedRelation: "trade_categories";
+            referencedColumns: ["slug"];
+          },
+        ];
+      };
       trade_job_view: {
         Row: {
           address: string;
@@ -959,6 +1103,16 @@ export type Database = {
       };
       _require_owner: { Args: Record<PropertyKey, never>; Returns: undefined };
       _require_trade: { Args: Record<PropertyKey, never>; Returns: string };
+      agent_owns_job: { Args: { p_job_id: string }; Returns: boolean };
+      agent_submit_job: {
+        Args: {
+          p_address: string;
+          p_category?: string;
+          p_description: string;
+          p_suburb: string;
+        };
+        Returns: string;
+      };
       approve_job: { Args: { p_job_id: string }; Returns: string };
       cancel_job: {
         Args: { p_job_id: string; p_reason: string };
@@ -966,6 +1120,10 @@ export type Database = {
       };
       create_upsell_job: {
         Args: { p_category: string; p_description: string; p_note_id: string };
+        Returns: string;
+      };
+      current_agent_customer_id: {
+        Args: Record<PropertyKey, never>;
         Returns: string;
       };
       current_role_name: {

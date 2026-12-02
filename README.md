@@ -4,6 +4,7 @@ Job pipeline app for Elements Defence (Seb Holmes, Manly). Seb refers work to pa
 
 - **Owner (Seb):** board, job pages, quotes, approvals, problems, calendar, money, trades.
 - **Trades:** quote offered jobs, pick a time with the customer, upload before/after photos, flag problems and upsells, mark done.
+- **Real estate agents:** send jobs in with photos and track status, booking and cost.
 - **Customers:** no login. A signed link lets them offer times and confirm bookings.
 
 Build plan: https://claude.ai/artifact/GzL5DiDCy4DDEJeEniXtTK · Progress and decisions: [`PROGRESS.md`](PROGRESS.md)
@@ -19,7 +20,7 @@ cp .env.example .env.local   # fill from `npx supabase status`
 npm run dev
 ```
 
-Sign in at http://localhost:3000 with `owner@example.com` (owner) or `jonah@example.com` (trade). The sign-in link arrives in Mailpit: http://127.0.0.1:54324.
+Sign in at http://localhost:3000 with `owner@example.com` (owner) `jonah@example.com` (trade) or `kate@example.com` (agent). The sign-in link arrives in Mailpit: http://127.0.0.1:54324.
 
 - `npx supabase db reset` reloads the migrations and demo data.
 - `npm run db:test` runs the workflow and access-rule checks on a plain local Postgres.
