@@ -32,9 +32,9 @@ https://github.com/adrianghab/sebs-app (private), branch `main`. CI (`.github/wo
 
 ## Deploy status (2 Dec)
 
-- **Vercel: live** at https://sebs-app-virid.vercel.app (project `sebs-app`, team "Adrian's projects", **Hobby plan**: commercial use needs Pro). Deploys automatically on every push to `main`. Region syd1.
+- **Vercel: live** at https://sebs-app-virid.vercel.app (project `sebs-app`, team "Adrian's projects", **Pro plan**). Deploys automatically on every push to `main`. Region syd1.
 - Env vars set with **placeholders** (Adrian's call, to be replaced): NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, CUSTOMER_LINK_SECRET, CRON_SECRET. Real values: EMAIL_FROM, EMAIL_REPLY_TO, INVOICE_PROVIDER=manual. NEXT_PUBLIC_SITE_URL is ignored on Vercel (`lib/site.ts` uses VERCEL_PROJECT_PRODUCTION_URL).
-- Not set yet: RESEND_*, GOOGLE_REVIEW_URL, XERO_*. Cron is daily (Hobby limit); switch to hourly on Pro.
+- Not set yet: RESEND_*, GOOGLE_REVIEW_URL, XERO_*. Xero sync cron runs hourly (Pro). Supabase is on Pro (no pausing, daily backups).
 - Supabase: Adrian/Charlie to create (Sydney), `db push`, auth settings (site URL + `https://sebs-app-virid.vercel.app/auth/callback`), Seb owner login `elementsdefence@gmail.com`. Then replace the three Supabase placeholders in Vercel and redeploy.
 
 ## Next action
