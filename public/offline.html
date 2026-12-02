@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#008036" />
+    <title>No connection · Elements Defence</title>
+    <style>
+      /* Static page served by the service worker, so it can't use the Tailwind build.
+         Colours match the brand tokens in app/globals.css (brand, brand-bright, charcoal). */
+      body { margin: 0; min-height: 100dvh; display: grid; place-items: center; font-family: system-ui, sans-serif; color: #404040; background: #fff; }
+      main { max-width: 22rem; padding: 2rem 1.5rem; text-align: center; }
+      img { width: 140px; height: auto; }
+      h1 { font-size: 1.4rem; margin: 1.5rem 0 0.5rem; color: #008036; }
+      p { line-height: 1.5; margin: 0 0 1.5rem; }
+      button { font: inherit; font-weight: 700; border: 0; border-radius: 0.5rem; padding: 0.9rem 1.5rem; min-height: 48px; background: #2fa81f; color: #000; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/logo.png" alt="Elements Defence" />
+      <h1>No connection</h1>
+      <p>Your phone isn't online right now. Nothing has been lost. Try again when you have signal.</p>
+      <button type="button" onclick="location.reload()">Try again</button>
+    </main>
+  </body>
+</html>

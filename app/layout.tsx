@@ -4,6 +4,7 @@ import "@fontsource-variable/sora";
 import "@fontsource-variable/montserrat";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
+import { ServiceWorker } from "@/components/service-worker";
 
 const defaultUrl = siteUrl();
 
@@ -28,6 +29,7 @@ export default function RootLayout({
       <body className="min-h-dvh">
         {children}
         <Toaster position="top-center" richColors />
+        <ServiceWorker />
       </body>
     </html>
   );

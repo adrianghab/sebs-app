@@ -7,10 +7,13 @@ import { NavLinks, type NavItem } from "@/components/nav-links";
 export function AppShell({
   nav,
   home,
+  actions,
   children,
 }: {
   nav: NavItem[];
   home: string;
+  /** Extra header buttons, left of Sign out (e.g. the owner's Settings link). */
+  actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
@@ -23,7 +26,8 @@ export function AppShell({
           <nav className="hidden flex-1 md:block">
             <NavLinks items={nav} variant="top" />
           </nav>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-1">
+            {actions}
             <LogoutButton compact />
           </div>
         </div>
