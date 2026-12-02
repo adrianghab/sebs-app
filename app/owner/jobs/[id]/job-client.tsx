@@ -28,7 +28,9 @@ import {
   markPaid,
   offerJob,
   pickWinner,
+  reassignJob,
   resolveProblem,
+  updateCustomer,
   updateFinancials,
   updateJob,
 } from "../../actions";
@@ -364,5 +366,98 @@ export function BookingLink({ jobId, url, canEmail }: { jobId: string; url: stri
         {copied ? <Check className="size-4" /> : <Copy className="size-4" />} Copy link
       </Button>
     </div>
+  );
+}
+
+export function EditCustomerButton({
+  jobId,
+  customer,
+}: {
+  jobId: string;
+  customer: { id: string; name: string; email: string | null; phone: string | null; agency_name: string | null };
+}) {
+  const { pending, run } = useAction();
+  const [open, setOpen] = useState(false);
+  const [v, setV] = useState({ name: customer.name, email: customer.email ?? "", phone: customer.phone ?? "", agencyName: customer.agency_name ?? "" });
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button variant="ghost" size="sm">
+          <Pencil className="size-4" /> Customer
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Customer details</DialogTitle>
+          <DialogDescription>Changes apply to every job for this customer.</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-3">
+          <Field label="Name" htmlFor="c-name">
+            <Input id="c-name" className={inputClass} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} />
+          </Field>
+          <Field label="Email" htmlFor="c-email" hint="Needed to email booking links">
+            <Input id="c-email" type="email" inputMode="email" className={inputClass} value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} />
+          </Field>
+          <Field label="Mobile" htmlFor="c-phone">
+            <Input id="c-phone" type="tel" inputMode="tel" className={inputClass} value={v.phone} onChange={(e) => setV({ ...v, phone: e.target.value })} />
+          </Field>
+          <Field label="Agency (if a real estate agent)" htmlFor="c-agency">
+            <Input id="c-agency" className={inputClass} value={v.agencyName} onChange={(e) => setV({ ...v, agencyName: e.target.value })} />
+          </Field>
+        </div>
+        <DialogFooter>
+          <Button disabled={pending} onClick={() => run(() => updateCustomer(jobId, { id: customer.id, ...v }), "Customer saved", () => setOpen(false))}>
+            Save
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export function ReassignButton({
+  jobId,
+  currentTradeId,
+  trades,
+}: {
+  jobId: string;
+  currentTradeId: string | null;
+  trades: { id: string; business_name: string }[];
+}) {
+  const { pending, run } = useAction();
+  const [open, setOpen] = useState(false);
+  const [tradeId, setTradeId] = useState("");
+  const [quote, setQuote] = useState("");
+  const options = trades.filter((t) => t.id !== currentTradeId);
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button variant="ghost">Give to another trade</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Give this job to another trade</DialogTitle>
+          <DialogDescription>The booking is cleared and the customer picks times again with the new trade.</DialogDescription>
+        </DialogHeader>
+        <Field label="Trade" htmlFor="r-trade">
+          <select id="r-trade" className={selectClass} value={tradeId} onChange={(e) => setTradeId(e.target.value)}>
+            <option value="">Choose…</option>
+            {options.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.business_name}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Their price (AUD)" htmlFor="r-quote">
+          <Input id="r-quote" inputMode="decimal" className={inputClass} value={quote} onChange={(e) => setQuote(e.target.value)} />
+        </Field>
+        <DialogFooter>
+          <Button disabled={pending || !tradeId} onClick={() => run(() => reassignJob(jobId, tradeId, quote), "Job moved", () => setOpen(false))}>
+            Move job
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

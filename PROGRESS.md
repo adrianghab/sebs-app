@@ -20,9 +20,15 @@ Update this file at the end of every step, and before a session runs out.
 
 https://github.com/adrianghab/sebs-app (private), branch `main`. CI (`.github/workflows/ci.yml`) runs typecheck, lint, db tests and build on every push.
 
+## Deploy status (2 Dec)
+
+- Supabase: Charlie is creating the project (Sydney), running `db push`, auth settings, and Seb's owner login (`elementsdefence@gmail.com`, from the Elements Defence contact page). Prompt emailed to him from Adrian's Gmail.
+- Vercel: Adrian is setting it up; needs the three Supabase keys + the rest of `.env.example`.
+- Resend: not set up yet. Without it emails are only logged.
+
 ## Next action
 
-Deploy (needs accounts, see README), then test with Seb's real lead emails and a Xero demo company.
+Finish deploy: Vercel env vars, Supabase site URL/redirects once the Vercel URL exists, then sign in on the live app as Seb, then test with Seb's real lead emails and a Xero demo company.
 
 ## Decisions made while building (not in the plan doc)
 

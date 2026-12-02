@@ -4,6 +4,7 @@ import { ArrowLeft, Mail, MapPin, Phone, TriangleAlert } from "lucide-react";
 import { StatusBadge } from "@/components/status-badge";
 import { PhotoGrid } from "@/components/photo-grid";
 import { categories, jobDetail, type JobDetail } from "@/lib/queries/owner";
+import { createClient } from "@/lib/supabase/server";
 import { signPhotos } from "@/lib/photos";
 import { customerLinkUrl } from "@/lib/customer-link";
 import { ago, dateOnly, dateTime, jobRef, money, timeWindow } from "@/lib/format";
@@ -13,12 +14,14 @@ import {
   ApproveButton,
   BookingLink,
   CancelJobButton,
+  EditCustomerButton,
   EditJobButton,
   LeadPhotos,
   MarkPaidButton,
   MoneyEditor,
   OfferButton,
   PickWinnerButton,
+  ReassignButton,
   ResolveProblemButton,
   UpsellButton,
 } from "./job-client";
@@ -35,6 +38,10 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
   const catLabel = new Map(cats.map((c) => [c.slug, c.label]));
   const activeCats = cats.filter((c) => c.active);
   const photos = await signPhotos(job.photos);
+  const supabase = await createClient();
+  const { data: activeTrades } = job.category
+    ? await supabase.from("trades").select("id, business_name").eq("active", true).contains("categories", [job.category]).order("business_name")
+    : { data: [] };
   const next = ownerNextStep(job.status);
   const fin = job.financials;
   const commissionPct = Number(fin?.commission_pct ?? 10);
@@ -88,10 +95,13 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
         <p className="whitespace-pre-wrap text-sm">{job.description}</p>
         {job.customer ? (
           <div className="mt-4 grid gap-1 rounded-md bg-secondary p-3 text-sm">
-            <p className="font-semibold">
+            <div className="flex items-start justify-between gap-2">
+              <p className="font-semibold">
               {job.customer.name}
               {job.customer.agency_name ? ` · ${job.customer.agency_name}` : ""}
-            </p>
+              </p>
+              <EditCustomerButton jobId={job.id} customer={job.customer} />
+            </div>
             {job.customer.phone ? (
               <a href={`tel:${job.customer.phone}`} className="flex items-center gap-1.5 text-brand">
                 <Phone className="size-4" /> {job.customer.phone}
@@ -252,7 +262,10 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
       <Timeline job={job} />
 
       {!["invoiced", "paid", "cancelled"].includes(job.status) ? (
-        <div className="flex justify-end">
+        <div className="flex flex-wrap justify-end gap-2">
+          {["accepted", "scheduled", "in_progress"].includes(job.status) ? (
+            <ReassignButton jobId={job.id} currentTradeId={job.assigned_trade_id} trades={activeTrades ?? []} />
+          ) : null}
           <CancelJobButton jobId={job.id} />
         </div>
       ) : null}

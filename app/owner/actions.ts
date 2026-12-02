@@ -20,7 +20,7 @@ function refresh(id?: string) {
 // Create / edit
 // ---------------------------------------------------------------------------
 const newJobSchema = z.object({
-  customerId: z.string().uuid().optional().or(z.literal("")),
+  customerId: z.string().guid().optional().or(z.literal("")),
   customerName: z.string().trim().optional(),
   customerEmail: z.string().trim().email("Check the customer email").optional().or(z.literal("")),
   customerPhone: z.string().trim().optional(),
@@ -80,7 +80,7 @@ export async function createJob(input: NewJobInput): Promise<ActionResult<{ id: 
 }
 
 const editJobSchema = z.object({
-  id: z.string().uuid(),
+  id: z.string().guid(),
   address: z.string().trim().min(3, "Add the job address"),
   suburb: z.string().trim().optional(),
   category: z.string().trim().min(1, "Pick a trade category"),
@@ -244,4 +244,42 @@ export async function pasteLead(text: string): Promise<ActionResult<{ id: string
   } catch (e) {
     return fail(e);
   }
+}
+
+// ---------------------------------------------------------------------------
+// Customer details and reassigning a job
+// ---------------------------------------------------------------------------
+const customerSchema = z.object({
+  id: z.string().guid(),
+  name: z.string().trim().min(1, "Add a name"),
+  email: z.string().trim().email("Check the email").optional().or(z.literal("")),
+  phone: z.string().trim().optional(),
+  agencyName: z.string().trim().optional(),
+});
+
+export async function updateCustomer(jobId: string, input: z.input<typeof customerSchema>): Promise<ActionResult> {
+  await requireOwner();
+  const parsed = customerSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
+  const v = parsed.data;
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("customers")
+    .update({ name: v.name, email: v.email || null, phone: v.phone || null, agency_name: v.agencyName || null })
+    .eq("id", v.id);
+  if (error) return fail(error);
+  refresh(jobId);
+  return { ok: true };
+}
+
+export async function reassignJob(jobId: string, tradeId: string, quote: string): Promise<ActionResult> {
+  await requireOwner();
+  const cents = parseMoney(quote);
+  if (!cents) return { ok: false, error: "Enter the new trade's price" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("reassign_job", { p_job_id: jobId, p_trade_id: tradeId, p_quote_cents: cents });
+  if (error) return fail(error);
+  after(() => notifyWon(jobId));
+  refresh(jobId);
+  return { ok: true };
 }

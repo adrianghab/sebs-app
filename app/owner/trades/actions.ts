@@ -75,7 +75,7 @@ export async function addTrade(input: TradeInput): Promise<ActionResult> {
 }
 
 const editSchema = z.object({
-  id: z.string().uuid(),
+  id: z.string().guid(),
   businessName: z.string().trim().min(2),
   phone: z.string().trim().optional(),
   categories: z.array(z.string()).min(1, "Pick at least one trade"),

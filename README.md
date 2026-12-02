@@ -29,8 +29,8 @@ Without `RESEND_API_KEY`, emails are printed to the dev server log instead of se
 
 ## Deploy
 
-1. **Supabase:** create a project in the Sydney region. Run `npx supabase link` then `npx supabase db push`. In Auth settings: turn **off** "Allow new users to sign up", keep email provider on, set Site URL to the Vercel URL and add `https://<app>/auth/callback` to redirect URLs. Enable the `pg_cron` extension (hourly stale-offer check).
-2. **Owner login:** Auth → Users → Add user (Seb's email, auto-confirm). Then in the SQL editor: `update profiles set role = 'owner' where email = 'seb@…';`
+1. **Supabase:** create a project in the Sydney region. Run `npx supabase link` then `npx supabase db push`. In Auth settings: turn **off** "Allow new users to sign up", keep email provider on, set Site URL to the Vercel URL and add `https://<app>/auth/callback` to redirect URLs. Enable the `pg_cron` extension (hourly stale-offer check). Under Auth → Email Templates → Magic Link, paste `supabase/templates/magic-link.html` with the subject "Your Elements Defence sign-in link". Optionally set Auth → SMTP to Resend so sign-in emails come from Seb's domain.
+2. **Owner login:** Auth → Users → Add user (`elementsdefence@gmail.com`, auto-confirm). Then in the SQL editor: `update profiles set role = 'owner' where email = 'elementsdefence@gmail.com';`
 3. **Vercel:** import the repo, add the variables from `.env.example`. `CUSTOMER_LINK_SECRET` is 32+ random characters.
 4. **Resend:** verify the sending domain, set `RESEND_API_KEY` and `EMAIL_FROM`. For leads: create a receiving address, add a webhook for `email.received` pointing at `https://<app>/api/inbound`, and set `RESEND_WEBHOOK_SECRET`. Seb adds a Gmail forwarding rule to that address.
 5. **Xero (optional):** create a Web app at developer.xero.com (Starter tier is free) with redirect `https://<app>/api/xero/callback`. Set `XERO_CLIENT_ID`, `XERO_CLIENT_SECRET`, `INVOICE_PROVIDER=xero`, then Money → Connect Xero. Sales account code defaults to `200` (`XERO_SALES_ACCOUNT`).
