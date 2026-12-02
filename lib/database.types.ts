@@ -1173,6 +1173,7 @@ export type Database = {
         Returns: undefined;
       };
       start_job: { Args: { p_job_id: string }; Returns: undefined };
+      system_mark_job_paid: { Args: { p_job_id: string }; Returns: boolean };
       trade_is_assigned: { Args: { p_job_id: string }; Returns: boolean };
       trade_pick_time: { Args: { p_option_id: string }; Returns: undefined };
       trade_propose_times: {

@@ -294,3 +294,17 @@ export async function followUpReview(reviewId: string, jobId: string): Promise<A
   revalidatePath("/owner/problems");
   return { ok: true };
 }
+
+export async function checkXeroPayments(): Promise<ActionResult<{ paid: number; checked: number }>> {
+  await requireOwner();
+  const { syncXeroPayments } = await import("@/lib/xero");
+  try {
+    const { paid, checked } = await syncXeroPayments();
+    for (const jobId of paid) after(() => notifyReviewRequest(jobId));
+    revalidatePath("/owner");
+    revalidatePath("/owner/money");
+    return { ok: true, data: { paid: paid.length, checked } };
+  } catch (e) {
+    return fail(e);
+  }
+}

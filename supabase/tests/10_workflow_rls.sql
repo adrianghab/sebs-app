@@ -228,6 +228,20 @@ select t.ok((select count(*) = 0 from public.agent_job_view), 'trades see nothin
 select t.as_user('00000000-0000-0000-0000-00000000000a');
 select t.ok((select attention_reason is not null and source = 'agent' from public.jobs where address = '8 Agent Ave'), 'owner sees the agent request flagged');
 
+-- System paid (Xero sync) ---------------------------------------------------------------------
+select t.as_user('00000000-0000-0000-0000-00000000000a');
+do $$ begin
+  perform public.system_mark_job_paid('30000000-0000-0000-0000-000000000001');
+  raise exception 'FAILED: signed-in user called the system paid function';
+exception when insufficient_privilege then raise notice 'ok - system paid is service-role only';
+end $$;
+reset role;
+set role service_role;
+select t.ok(public.system_mark_job_paid((select id from public.jobs where source = 'upsell')), 'Xero sync marks an invoiced job paid');
+select t.ok(not public.system_mark_job_paid((select id from public.jobs where source = 'upsell')), 'and does nothing the second time');
+reset role;
+set role authenticated;
+
 -- Role escalation and anon ---------------------------------------------------------------
 select t.as_user('00000000-0000-0000-0000-0000000000a1');
 do $$ begin

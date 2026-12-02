@@ -109,3 +109,30 @@ export const xeroProvider: InvoiceProvider = {
     return { externalId: result.invoiceID, externalNumber: result.invoiceNumber };
   },
 };
+
+/**
+ * Check sent Xero invoices and mark their jobs paid once Xero says PAID.
+ * Pass Xero invoice ids (from a webhook) or leave empty to check every sent invoice.
+ */
+export async function syncXeroPayments(invoiceIds?: string[]): Promise<{ checked: number; paid: string[] }> {
+  const admin = createAdminClient();
+  let query = admin.from("invoices").select("job_id, external_id").eq("provider", "xero").eq("status", "sent").not("external_id", "is", null);
+  if (invoiceIds?.length) query = query.in("external_id", invoiceIds);
+  const { data: rows } = await query;
+  if (!rows?.length) return { checked: 0, paid: [] };
+
+  const { xero, tenantId } = await connectedClient();
+  const paid: string[] = [];
+  for (let i = 0; i < rows.length; i += 50) {
+    const batch = rows.slice(i, i + 50);
+    const res = await xero.accountingApi.getInvoices(tenantId, undefined, undefined, undefined, batch.map((r) => r.external_id!));
+    for (const inv of res.body.invoices ?? []) {
+      if (String(inv.status) !== "PAID") continue;
+      const row = batch.find((r) => r.external_id === inv.invoiceID);
+      if (!row) continue;
+      const { data: changed } = await admin.rpc("system_mark_job_paid", { p_job_id: row.job_id });
+      if (changed) paid.push(row.job_id);
+    }
+  }
+  return { checked: rows.length, paid };
+}

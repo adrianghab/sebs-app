@@ -5,6 +5,7 @@ import { dateOnly, jobRef, money } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { xeroConfigured, xeroStatus } from "@/lib/xero";
 import { Button } from "@/components/ui/button";
+import { XeroCheckButton } from "./xero-check";
 
 export const metadata = { title: "Money" };
 
@@ -139,7 +140,7 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
         {provider === "manual" ? (
           <p>Invoices are recorded here and raised by you in Xero. Approving a job creates the record.</p>
         ) : (
-          <p>Approving a job creates the invoice in Xero and emails it to the customer.</p>
+          <p>Approving a job creates the invoice in Xero and emails it to the customer. Jobs are marked paid automatically when Xero records the payment.</p>
         )}
         {xero ? (
           <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -147,6 +148,7 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
             <Button asChild variant="outline" size="sm">
               <a href="/api/xero/connect">{xero.connected ? "Reconnect Xero" : "Connect Xero"}</a>
             </Button>
+            {xero.connected && provider === "xero" ? <XeroCheckButton /> : null}
           </div>
         ) : null}
       </section>
