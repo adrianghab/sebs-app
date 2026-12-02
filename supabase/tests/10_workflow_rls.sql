@@ -189,6 +189,24 @@ select public.approve_job((select id from public.jobs where source = 'upsell'));
 select t.ok((select amount_cents = 10000 and trade_id = '10000000-0000-0000-0000-0000000000a1'
              from public.commissions where kind = 'upsell_share'), '$1,000 upsell = $100 owed to the trade who found it');
 
+-- Ratings ----------------------------------------------------------------------------------
+select t.as_user('00000000-0000-0000-0000-0000000000a1');
+do $$ begin
+  perform public.customer_rate_job('30000000-0000-0000-0000-000000000001', 5, 'x');
+  raise exception 'FAILED: signed-in user rated a job';
+exception when insufficient_privilege then raise notice 'ok - only the customer link can rate';
+end $$;
+select t.ok((select count(*) = 0 from public.job_reviews), 'trades cannot read reviews');
+reset role;
+set role service_role;
+select public.customer_rate_job('30000000-0000-0000-0000-000000000001', 3, 'Left some mess');
+reset role;
+set role authenticated;
+select t.as_user('00000000-0000-0000-0000-00000000000a');
+select t.ok((select rating = 3 from public.job_reviews), 'owner sees the 3-star rating');
+select public.follow_up_review((select id from public.job_reviews));
+select t.ok((select followed_up_at is not null from public.job_reviews), 'owner marks it followed up');
+
 -- Role escalation and anon ---------------------------------------------------------------
 select t.as_user('00000000-0000-0000-0000-0000000000a1');
 do $$ begin

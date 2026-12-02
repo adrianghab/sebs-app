@@ -20,6 +20,13 @@ Update this file at the end of every step, and before a session runs out.
 
 https://github.com/adrianghab/sebs-app (private), branch `main`. CI (`.github/workflows/ci.yml`) runs typecheck, lint, db tests and build on every push.
 
+## Added after v1 (2 Dec)
+
+- Insurance alerts: active trades with missing/expired/within-30-days insurance show on Problems (counted in the badge).
+- Earnings by service on Money (invoiced + paid jobs grouped by trade category).
+- Customer ratings: after Mark paid, the customer gets a rating link (`/r/[token]`, 60 days). Everyone sees the same thank-you and the same Google review link (`GOOGLE_REVIEW_URL`) whatever they rate, so no review gating. Ratings of 4 or below go to Problems until Seb marks them followed up. Table `job_reviews`, function `customer_rate_job` (service role only).
+- Owner can edit customer details and reassign a booked job to another trade. Branded sign-in email template.
+
 ## Deploy status (2 Dec)
 
 - Supabase: Charlie is creating the project (Sydney), running `db push`, auth settings, and Seb's owner login (`elementsdefence@gmail.com`, from the Elements Defence contact page). Prompt emailed to him from Adrian's Gmail.

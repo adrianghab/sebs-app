@@ -25,6 +25,7 @@ import {
   approveJob,
   cancelJob,
   createUpsellJob,
+  followUpReview,
   markPaid,
   offerJob,
   pickWinner,
@@ -459,5 +460,14 @@ export function ReassignButton({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+export function FollowUpReviewButton({ reviewId, jobId }: { reviewId: string; jobId: string }) {
+  const { pending, run } = useAction();
+  return (
+    <Button size="sm" variant="outline" disabled={pending} onClick={() => run(() => followUpReview(reviewId, jobId), "Marked as followed up")}>
+      <Check className="size-4" /> Followed up
+    </Button>
   );
 }

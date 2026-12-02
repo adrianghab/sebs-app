@@ -194,3 +194,20 @@ export function TradeWelcomeEmail({ name, business }: { name: string; business: 
     </Layout>
   );
 }
+
+export function ReviewRequestEmail({ name, trade, url }: { name: string; trade: string; url: string }) {
+  return (
+    <Layout preview="How did we go?">
+      <Heading style={h}>How did we go, {name}?</Heading>
+      <Text style={p}>
+        Thanks for having {trade} out. It takes ten seconds to tell us how it went, and it helps us keep the standard high.
+      </Text>
+      <Section style={{ margin: "20px 0" }}>
+        <Button href={url} style={btn}>
+          Rate the job
+        </Button>
+      </Section>
+      <Signoff />
+    </Layout>
+  );
+}

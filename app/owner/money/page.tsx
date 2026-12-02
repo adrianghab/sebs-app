@@ -15,7 +15,10 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
   const provider = process.env.INVOICE_PROVIDER === "xero" ? "xero" : "manual";
   const supabase = await createClient();
   const [{ data: jobs }, { data: commissions }, { data: invoices }] = await Promise.all([
-    supabase.from("jobs").select("id, status, financials:job_financials ( customer_price_cents )").neq("status", "cancelled"),
+    supabase
+      .from("jobs")
+      .select("id, status, category, trade_quote_cents, financials:job_financials ( customer_price_cents, commission_pct ), category_row:trade_categories ( label )")
+      .neq("status", "cancelled"),
     supabase.from("commissions").select("kind, amount_cents, status, trade:trades ( business_name )"),
     supabase
       .from("invoices")
@@ -35,6 +38,18 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
   const referral = (commissions ?? []).filter((c) => c.kind === "referral");
   const earned = sum(referral.filter((c) => c.status !== "void").map((c) => c.amount_cents));
   const earnedDue = sum(referral.filter((c) => c.status === "due" || c.status === "settled").map((c) => c.amount_cents));
+  // Profit by service: invoiced + paid jobs grouped by trade.
+  const byService = new Map<string, { label: string; jobs: number; revenue: number; commission: number }>();
+  for (const j of (jobs ?? []).filter((x) => x.status === "invoiced" || x.status === "paid")) {
+    const key = j.category ?? "none";
+    const row = byService.get(key) ?? { label: j.category_row?.label ?? "No category", jobs: 0, revenue: 0, commission: 0 };
+    const price = j.financials?.customer_price_cents ?? 0;
+    row.jobs += 1;
+    row.revenue += price;
+    row.commission += Math.round((price * Number(j.financials?.commission_pct ?? 10)) / 100);
+    byService.set(key, row);
+  }
+  const services = [...byService.values()].sort((a, b) => b.commission - a.commission);
   const owed = (commissions ?? []).filter((c) => c.kind === "upsell_share" && c.status !== "settled" && c.status !== "void");
 
   return (
@@ -85,6 +100,38 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
           <p className="p-4 text-sm text-muted-foreground">Invoices appear here once you approve finished jobs.</p>
         )}
       </section>
+      <section className="rounded-lg border">
+        <h2 className="border-b p-4 text-base">Earnings by service</h2>
+        {services.length ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-left text-xs text-muted-foreground">
+                <tr>
+                  <th className="p-3 font-semibold">Service</th>
+                  <th className="p-3 text-right font-semibold">Jobs</th>
+                  <th className="p-3 text-right font-semibold">Work sold</th>
+                  <th className="p-3 text-right font-semibold">Your commission</th>
+                  <th className="p-3 text-right font-semibold">Per job</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y">
+                {services.map((r) => (
+                  <tr key={r.label}>
+                    <td className="p-3 font-semibold">{r.label}</td>
+                    <td className="p-3 text-right">{r.jobs}</td>
+                    <td className="p-3 text-right">{money(r.revenue)}</td>
+                    <td className="p-3 text-right font-bold text-brand">{money(r.commission)}</td>
+                    <td className="p-3 text-right">{money(Math.round(r.commission / r.jobs))}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="p-4 text-sm text-muted-foreground">Shows once jobs are invoiced. Use it to see which services earn the most.</p>
+        )}
+      </section>
+
       <section className="rounded-lg border p-4 text-sm">
         <h2 className="mb-1 text-base">Invoicing</h2>
         {xeroResult === "connected" ? <p className="mb-2 font-semibold text-brand">Xero connected.</p> : null}
@@ -104,7 +151,6 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
         ) : null}
       </section>
 
-      <p className="text-xs text-muted-foreground">Profit by service comes later, once there&apos;s enough history to compare.</p>
     </div>
   );
 }

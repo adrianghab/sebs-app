@@ -5,7 +5,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  * Signed, expiring, single-purpose links for customers (no login).
  * Token = base64url(jobId.purpose.expiry).base64url(hmac)
  */
-export type LinkPurpose = "times";
+export type LinkPurpose = "times" | "review";
 const DAY = 24 * 60 * 60 * 1000;
 
 function secret(): string {
@@ -42,4 +42,9 @@ export function verifyCustomerToken(token: string, purpose: LinkPurpose = "times
 export function customerLinkUrl(jobId: string): string {
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   return `${base}/c/${createCustomerToken(jobId)}`;
+}
+
+export function reviewLinkUrl(jobId: string): string {
+  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  return `${base}/r/${createCustomerToken(jobId, "review", 60)}`;
 }

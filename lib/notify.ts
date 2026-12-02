@@ -2,13 +2,14 @@ import "server-only";
 import { createElement } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { bookingInvite, sendEmail } from "@/lib/email";
-import { customerLinkUrl } from "@/lib/customer-link";
+import { customerLinkUrl, reviewLinkUrl } from "@/lib/customer-link";
 import { firstName, jobRef, timeWindow } from "@/lib/format";
 import {
   AlternativeTimesEmail,
   BookingConfirmedEmail,
   JobWonEmail,
   NewOfferEmail,
+  ReviewRequestEmail,
   TimesReadyEmail,
 } from "@/emails/templates";
 
@@ -166,4 +167,22 @@ export async function notifyBooked(jobId: string) {
       }),
     );
   }
+}
+
+/** After a job is paid: ask the customer to rate it (same ask for everyone). */
+export async function notifyReviewRequest(jobId: string) {
+  const job = await jobWithPeople(jobId);
+  const to = job?.customer?.email;
+  if (!job || !to) return;
+  const res = await sendEmail({
+    to,
+    subject: "How did we go?",
+    react: createElement(ReviewRequestEmail, {
+      name: firstName(job.customer?.name),
+      trade: job.trade?.business_name ?? "us",
+      url: reviewLinkUrl(job.id),
+    }),
+  });
+  log("review request", res);
+  if (res.ok) await createAdminClient().from("jobs").update({ review_requested_at: new Date().toISOString() }).eq("id", jobId);
 }

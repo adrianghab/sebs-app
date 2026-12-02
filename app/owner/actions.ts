@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { fail, type ActionResult } from "@/lib/actions";
 import { parseMoney } from "@/lib/format";
 import { after } from "next/server";
-import { notifyNewOffer, notifyWon } from "@/lib/notify";
+import { notifyNewOffer, notifyReviewRequest, notifyWon } from "@/lib/notify";
 
 const jobPath = (id: string) => `/owner/jobs/${id}`;
 
@@ -186,6 +186,7 @@ export async function markPaid(jobId: string): Promise<ActionResult> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("mark_job_paid", { p_job_id: jobId });
   if (error) return fail(error);
+  after(() => notifyReviewRequest(jobId));
   refresh(jobId);
   revalidatePath("/owner/money");
   return { ok: true };
@@ -281,5 +282,15 @@ export async function reassignJob(jobId: string, tradeId: string, quote: string)
   if (error) return fail(error);
   after(() => notifyWon(jobId));
   refresh(jobId);
+  return { ok: true };
+}
+
+export async function followUpReview(reviewId: string, jobId: string): Promise<ActionResult> {
+  await requireOwner();
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("follow_up_review", { p_review_id: reviewId });
+  if (error) return fail(error);
+  refresh(jobId);
+  revalidatePath("/owner/problems");
   return { ok: true };
 }

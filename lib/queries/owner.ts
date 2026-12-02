@@ -8,7 +8,31 @@ export async function openProblemCount(): Promise<number> {
     .select("id", { count: "exact", head: true })
     .is("resolved_at", null)
     .in("kind", ["cant_complete", "return_visit"]);
-  return count ?? 0;
+  const soon = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+  const { count: insurance } = await supabase
+    .from("trades")
+    .select("id", { count: "exact", head: true })
+    .eq("active", true)
+    .or(`insurance_expiry.is.null,insurance_expiry.lt.${soon}`);
+  const { count: lowRatings } = await supabase
+    .from("job_reviews")
+    .select("id", { count: "exact", head: true })
+    .lte("rating", 4)
+    .is("followed_up_at", null);
+  return (count ?? 0) + (insurance ?? 0) + (lowRatings ?? 0);
+}
+
+/** Active trades whose insurance is missing, expired, or expires within 30 days. */
+export async function insuranceAlerts() {
+  const supabase = await createClient();
+  const soon = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+  const { data } = await supabase
+    .from("trades")
+    .select("id, business_name, insurance_expiry, phone")
+    .eq("active", true)
+    .or(`insurance_expiry.is.null,insurance_expiry.lt.${soon}`)
+    .order("insurance_expiry", { nullsFirst: true });
+  return data ?? [];
 }
 
 const BOARD_SELECT = `
@@ -60,7 +84,8 @@ export async function jobDetail(id: string) {
        notes:job_notes!job_notes_job_id_fkey ( *, author:profiles!job_notes_author_id_fkey ( full_name ) ),
        invoice:invoices ( * ),
        inbound:inbound_emails!jobs_inbound_email_id_fkey ( from_address, subject, received_at, raw ),
-       commissions ( * )`,
+       commissions ( * ),
+       review:job_reviews ( * )`,
     )
     .eq("id", id)
     .maybeSingle();

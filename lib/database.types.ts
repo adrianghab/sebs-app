@@ -1,4 +1,10 @@
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[];
 
 export type Database = {
   graphql_public: {
@@ -10,7 +16,12 @@ export type Database = {
     };
     Functions: {
       graphql: {
-        Args: { extensions?: Json; operationName?: string; query?: string; variables?: Json };
+        Args: {
+          extensions?: Json;
+          operationName?: string;
+          query?: string;
+          variables?: Json;
+        };
         Returns: Json;
       };
     };
@@ -486,6 +497,62 @@ export type Database = {
           },
         ];
       };
+      job_reviews: {
+        Row: {
+          comment: string | null;
+          created_at: string;
+          followed_up_at: string | null;
+          followed_up_by: string | null;
+          id: string;
+          job_id: string;
+          rating: number;
+          requested_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          comment?: string | null;
+          created_at?: string;
+          followed_up_at?: string | null;
+          followed_up_by?: string | null;
+          id?: string;
+          job_id: string;
+          rating: number;
+          requested_at?: string | null;
+        };
+        Update: {
+          comment?: string | null;
+          created_at?: string;
+          followed_up_at?: string | null;
+          followed_up_by?: string | null;
+          id?: string;
+          job_id?: string;
+          rating?: number;
+          requested_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "job_reviews_followed_up_by_fkey";
+            columns: ["followed_up_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "job_reviews_job_id_fkey";
+            columns: ["job_id"];
+            isOneToOne: true;
+            referencedRelation: "jobs";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "job_reviews_job_id_fkey";
+            columns: ["job_id"];
+            isOneToOne: true;
+            referencedRelation: "trade_job_view";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       jobs: {
         Row: {
           accepted_at: string | null;
@@ -509,6 +576,7 @@ export type Database = {
           paid_at: string | null;
           parent_job_id: string | null;
           ref: number;
+          review_requested_at: string | null;
           scheduled_at: string | null;
           scheduled_end: string | null;
           scheduled_start: string | null;
@@ -542,6 +610,7 @@ export type Database = {
           paid_at?: string | null;
           parent_job_id?: string | null;
           ref?: number;
+          review_requested_at?: string | null;
           scheduled_at?: string | null;
           scheduled_end?: string | null;
           scheduled_start?: string | null;
@@ -574,6 +643,7 @@ export type Database = {
           paid_at?: string | null;
           parent_job_id?: string | null;
           ref?: number;
+          review_requested_at?: string | null;
           scheduled_at?: string | null;
           scheduled_end?: string | null;
           scheduled_start?: string | null;
@@ -869,6 +939,7 @@ export type Database = {
           paid_at: string | null;
           parent_job_id: string | null;
           ref: number;
+          review_requested_at: string | null;
           scheduled_at: string | null;
           scheduled_end: string | null;
           scheduled_start: string | null;
@@ -889,7 +960,10 @@ export type Database = {
       _require_owner: { Args: Record<PropertyKey, never>; Returns: undefined };
       _require_trade: { Args: Record<PropertyKey, never>; Returns: string };
       approve_job: { Args: { p_job_id: string }; Returns: string };
-      cancel_job: { Args: { p_job_id: string; p_reason: string }; Returns: undefined };
+      cancel_job: {
+        Args: { p_job_id: string; p_reason: string };
+        Returns: undefined;
+      };
       create_upsell_job: {
         Args: { p_category: string; p_description: string; p_note_id: string };
         Returns: string;
@@ -899,8 +973,15 @@ export type Database = {
         Returns: Database["public"]["Enums"]["user_role"];
       };
       current_trade_id: { Args: Record<PropertyKey, never>; Returns: string };
-      customer_offer_times: { Args: { p_job_id: string; p_windows: Json }; Returns: number };
+      customer_offer_times: {
+        Args: { p_job_id: string; p_windows: Json };
+        Returns: number;
+      };
       customer_pick_time: { Args: { p_option_id: string }; Returns: undefined };
+      customer_rate_job: {
+        Args: { p_comment: string; p_job_id: string; p_rating: number };
+        Returns: undefined;
+      };
       flag_problem: {
         Args: {
           p_body: string;
@@ -910,6 +991,7 @@ export type Database = {
         Returns: string;
       };
       flag_stale_offers: { Args: Record<PropertyKey, never>; Returns: number };
+      follow_up_review: { Args: { p_review_id: string }; Returns: undefined };
       is_owner: { Args: Record<PropertyKey, never>; Returns: boolean };
       mark_job_done: { Args: { p_job_id: string }; Returns: undefined };
       mark_job_paid: { Args: { p_job_id: string }; Returns: undefined };
@@ -924,13 +1006,21 @@ export type Database = {
       };
       resolve_problem: { Args: { p_note_id: string }; Returns: undefined };
       respond_to_offer: {
-        Args: { p_accept: boolean; p_note?: string; p_offer_id: string; p_quote_cents?: number };
+        Args: {
+          p_accept: boolean;
+          p_note?: string;
+          p_offer_id: string;
+          p_quote_cents?: number;
+        };
         Returns: undefined;
       };
       start_job: { Args: { p_job_id: string }; Returns: undefined };
       trade_is_assigned: { Args: { p_job_id: string }; Returns: boolean };
       trade_pick_time: { Args: { p_option_id: string }; Returns: undefined };
-      trade_propose_times: { Args: { p_job_id: string; p_windows: Json }; Returns: number };
+      trade_propose_times: {
+        Args: { p_job_id: string; p_windows: Json };
+        Returns: number;
+      };
       trade_was_offered: { Args: { p_job_id: string }; Returns: boolean };
       try_uuid: { Args: { p: string }; Returns: string };
     };
@@ -966,7 +1056,10 @@ export type Database = {
 
 type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">;
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">];
+type DefaultSchema = DatabaseWithoutInternals[Extract<
+  keyof Database,
+  "public"
+>];
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
@@ -978,15 +1071,19 @@ export type Tables<
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
       Row: infer R;
     }
     ? R
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
-    ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
         Row: infer R;
       }
       ? R
@@ -995,14 +1092,15 @@ export type Tables<
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Insert: infer I;
     }
@@ -1018,14 +1116,15 @@ export type TablesInsert<
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Tables"] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Update: infer U;
     }
@@ -1041,14 +1140,15 @@ export type TablesUpdate<
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema["Enums"] | { schema: keyof DatabaseWithoutInternals },
   EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals;
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
     : never) = never,
-> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
     ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
@@ -1063,7 +1163,9 @@ export type CompositeTypes<
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
     : never) = never,
-> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
     ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]

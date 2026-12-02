@@ -259,6 +259,15 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
         />
       </Card>
 
+      {job.review ? (
+        <Card title="Customer rating">
+          <p className="text-lg font-bold">{"★".repeat(job.review.rating)}{"☆".repeat(5 - job.review.rating)} <span className="text-sm font-normal text-muted-foreground">{job.review.rating}/5</span></p>
+          {job.review.comment ? <p className="text-sm">“{job.review.comment}”</p> : null}
+        </Card>
+      ) : job.review_requested_at ? (
+        <p className="text-sm text-muted-foreground">Rating requested {dateTime(job.review_requested_at)}.</p>
+      ) : null}
+
       <Timeline job={job} />
 
       {!["invoiced", "paid", "cancelled"].includes(job.status) ? (
