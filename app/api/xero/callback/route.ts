@@ -1,10 +1,11 @@
+import { siteUrl } from "@/lib/site";
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { getSession } from "@/lib/auth";
 import { newXeroClient, saveXeroConnection } from "@/lib/xero";
 
 export async function GET(request: NextRequest) {
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? request.nextUrl.origin;
+  const site = siteUrl();
   const session = await getSession();
   if (session?.profile.role !== "owner") return NextResponse.redirect(new URL("/", site));
 

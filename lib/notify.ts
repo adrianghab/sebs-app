@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/site";
 import "server-only";
 import { createElement } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -198,7 +199,7 @@ export async function notifyAgentRequest(jobId: string, agentName: string) {
   ]);
   const to = (owners ?? []).map((o) => o.email).filter((e): e is string => !!e);
   if (!job || !to.length) return;
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const site = siteUrl();
   log(
     "agent request",
     await sendEmail({

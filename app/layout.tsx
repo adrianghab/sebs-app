@@ -1,14 +1,11 @@
+import { siteUrl } from "@/lib/site";
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/sora";
 import "@fontsource-variable/montserrat";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 
-const defaultUrl = process.env.NEXT_PUBLIC_SITE_URL
-  ? process.env.NEXT_PUBLIC_SITE_URL
-  : process.env.VERCEL_URL
-    ? `https://${process.env.VERCEL_URL}`
-    : "http://localhost:3000";
+const defaultUrl = siteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(defaultUrl),

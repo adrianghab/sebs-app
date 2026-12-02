@@ -1,3 +1,4 @@
+import { siteUrl } from "@/lib/site";
 import "server-only";
 import { Invoice, LineAmountTypes, XeroClient, type Contact } from "xero-node";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -12,7 +13,7 @@ export function xeroConfigured(): boolean {
 }
 
 export function newXeroClient(state?: string): XeroClient {
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+  const site = siteUrl();
   return new XeroClient({
     clientId: process.env.XERO_CLIENT_ID!,
     clientSecret: process.env.XERO_CLIENT_SECRET!,

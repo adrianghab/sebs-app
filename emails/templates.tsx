@@ -1,9 +1,10 @@
+import { siteUrl } from "@/lib/site";
 import { Body, Button, Container, Head, Heading, Hr, Html, Img, Preview, Section, Text } from "react-email";
 
 // Email clients ignore CSS variables, so the brand hex values are repeated here (see app/globals.css).
 const BRAND = "#008036";
 const CHARCOAL = "#404040";
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const SITE = siteUrl();
 
 const font = "Montserrat, 'Helvetica Neue', Arial, sans-serif";
 
