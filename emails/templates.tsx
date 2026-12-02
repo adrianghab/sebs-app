@@ -247,3 +247,17 @@ export function AgentWelcomeEmail({ name }: { name: string }) {
     </Layout>
   );
 }
+
+export function JobClosedEmail({ name, category, suburb, reason }: { name: string; category: string; suburb: string; reason: "lost" | "cancelled" }) {
+  return (
+    <Layout preview={reason === "lost" ? "That job went to another quote" : "That job has been cancelled"}>
+      <Heading style={h}>Thanks, {name}</Heading>
+      <Text style={p}>
+        {reason === "lost"
+          ? `The ${category.toLowerCase()} job in ${suburb} went with another quote this time. Thanks for getting a price in. There'll be more coming.`
+          : `The ${category.toLowerCase()} job in ${suburb} has been cancelled, so there's nothing more to do on it.`}
+      </Text>
+      <Signoff />
+    </Layout>
+  );
+}

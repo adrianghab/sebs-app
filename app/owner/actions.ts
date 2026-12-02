@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { fail, type ActionResult } from "@/lib/actions";
 import { parseMoney } from "@/lib/format";
 import { after } from "next/server";
-import { notifyNewOffer, notifyReviewRequest, notifyWon } from "@/lib/notify";
+import { notifyJobClosed, notifyNewOffer, notifyReviewRequest, notifyWon } from "@/lib/notify";
 
 const jobPath = (id: string) => `/owner/jobs/${id}`;
 
@@ -132,9 +132,18 @@ export async function pickWinner(jobId: string, offerId: string, customerPrice: 
   const cents = parseMoney(customerPrice);
   if (cents === null) return { ok: false, error: "Enter the price for the customer, e.g. 3000" };
   const supabase = await createClient();
+  const { data: others } = await supabase
+    .from("job_offers")
+    .select("trade_id")
+    .eq("job_id", jobId)
+    .neq("id", offerId)
+    .in("status", ["offered", "accepted"]);
   const { error } = await supabase.rpc("pick_winner", { p_offer_id: offerId, p_customer_price_cents: cents });
   if (error) return fail(error);
-  after(() => notifyWon(jobId));
+  after(async () => {
+    await notifyWon(jobId);
+    await notifyJobClosed(jobId, "lost", (others ?? []).map((o) => o.trade_id));
+  });
   refresh(jobId);
   return { ok: true };
 }
@@ -195,8 +204,14 @@ export async function markPaid(jobId: string): Promise<ActionResult> {
 export async function cancelJob(jobId: string, reason: string): Promise<ActionResult> {
   await requireOwner();
   const supabase = await createClient();
+  const { data: before } = await supabase.from("jobs").select("assigned_trade_id, status").eq("id", jobId).single();
+  const { data: openOffers } = await supabase.from("job_offers").select("trade_id").eq("job_id", jobId).in("status", ["offered", "accepted"]);
   const { error } = await supabase.rpc("cancel_job", { p_job_id: jobId, p_reason: reason });
   if (error) return fail(error);
+  // Only trades whose offer was still open (now marked lost) or who were booked hear about it.
+  const told = new Set((openOffers ?? []).map((o) => o.trade_id));
+  if (before?.assigned_trade_id) told.add(before.assigned_trade_id);
+  if (told.size) after(() => notifyJobClosed(jobId, "cancelled", [...told]));
   refresh(jobId);
   return { ok: true };
 }

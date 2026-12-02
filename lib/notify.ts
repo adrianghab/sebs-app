@@ -8,6 +8,7 @@ import {
   AgentRequestEmail,
   AlternativeTimesEmail,
   BookingConfirmedEmail,
+  JobClosedEmail,
   JobWonEmail,
   NewOfferEmail,
   ReviewRequestEmail,
@@ -204,6 +205,29 @@ export async function notifyAgentRequest(jobId: string, agentName: string) {
       to,
       subject: `New request: ${job.address}${job.suburb ? `, ${job.suburb}` : ""}`,
       react: createElement(AgentRequestEmail, { agent: agentName, address: job.address, description: job.description, url: `${site}/owner/jobs/${job.id}` }),
+    }),
+  );
+}
+
+/** Tell specific trades a job is closed to them: `lost` (another quote won) or `cancelled`. */
+export async function notifyJobClosed(jobId: string, reason: "lost" | "cancelled", tradeIds: string[]) {
+  if (!tradeIds.length) return;
+  const admin = createAdminClient();
+  const job = await jobWithPeople(jobId);
+  if (!job) return;
+  const { data: trades } = await admin.from("trades").select("id, profile:profiles ( full_name, email )").in("id", tradeIds);
+  const category = job.category_row?.label ?? "trade";
+  await Promise.all(
+    (trades ?? []).map(async (t) => {
+      if (!t.profile?.email) return;
+      log(
+        `job ${reason}`,
+        await sendEmail({
+          to: t.profile.email,
+          subject: reason === "lost" ? `Update on the job in ${job.suburb ?? "the Northern Beaches"}` : `Cancelled: job in ${job.suburb ?? "the Northern Beaches"}`,
+          react: createElement(JobClosedEmail, { name: firstName(t.profile.full_name), category, suburb: job.suburb ?? job.address, reason }),
+        }),
+      );
     }),
   );
 }

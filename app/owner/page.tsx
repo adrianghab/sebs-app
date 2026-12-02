@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Plus, TriangleAlert } from "lucide-react";
+import { Plus, Search, TriangleAlert } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/status-badge";
 import { Welcome } from "@/components/welcome";
@@ -11,10 +12,19 @@ import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Board" };
 
-export default async function OwnerBoard() {
+export default async function OwnerBoard({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const session = await requireOwner();
-  const [jobs, cats] = await Promise.all([boardJobs(), categories()]);
+  const { q = "" } = await searchParams;
+  const [allJobs, cats] = await Promise.all([boardJobs(), categories()]);
   const catLabel = new Map(cats.map((c) => [c.slug, c.label]));
+  const term = q.trim().toLowerCase().replace(/^ed-/, "");
+  const jobs = term
+    ? allJobs.filter((j) =>
+        [String(j.ref), j.address, j.suburb, j.description, j.customer?.name, j.customer?.agency_name, j.trade?.business_name, catLabel.get(j.category ?? "")]
+          .filter(Boolean)
+          .some((v) => String(v).toLowerCase().includes(term)),
+      )
+    : allJobs;
 
   const needsYou = jobs.filter((j) => ownerNextStep(j.status) || j.attention_reason).length;
   const byColumn = new Map<string, BoardJob[]>(BOARD_COLUMNS.map((c) => [c.id, []]));
@@ -26,13 +36,17 @@ export default async function OwnerBoard() {
   return (
     <>
       <Welcome name={session.profile.full_name}>
-        {needsYou === 0
+        {term ? `${jobs.length} job${jobs.length === 1 ? "" : "s"} match "${q.trim()}".` : needsYou === 0
           ? "Nothing waiting on you right now."
           : `${needsYou} job${needsYou === 1 ? "" : "s"} need${needsYou === 1 ? "s" : ""} you.`}
       </Welcome>
 
-      <div className="mb-4 flex items-center justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg">Pipeline</h2>
+        <form className="relative order-last w-full sm:order-none sm:w-72" action="/owner">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Input name="q" type="search" defaultValue={q} placeholder="Search address, customer, trade, ED-…" aria-label="Search jobs" className="h-11 pl-9" />
+        </form>
         <Button asChild>
           <Link href="/owner/jobs/new">
             <Plus className="size-4" /> New job
