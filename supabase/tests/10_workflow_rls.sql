@@ -259,6 +259,27 @@ exception when insufficient_privilege then raise notice 'ok - anon has no access
 end $$;
 reset role;
 
+-- Function lock-down: only the intended functions are callable by signed-in users and anon.
+do $$
+declare r record; bad text := '';
+begin
+  for r in
+    select p.oid::regprocedure::text as fn,
+           has_function_privilege('authenticated', p.oid, 'execute') as auth_x,
+           has_function_privilege('anon', p.oid, 'execute') as anon_x
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public'
+  loop
+    if r.anon_x then bad := bad || ' anon:' || r.fn; end if;
+    if r.auth_x and (r.fn like '\_%' or r.fn like 'customer\_%' or r.fn like 'system\_%'
+                     or r.fn like 'flag_stale_offers%' or r.fn like 'handle_new_user%') then
+      bad := bad || ' authenticated:' || r.fn;
+    end if;
+  end loop;
+  if bad <> '' then raise exception 'FAILED: functions left open:%', bad; end if;
+  raise notice 'ok - internal and customer-link functions are not callable by users';
+end $$;
+
 -- Stale offers ------------------------------------------------------------------------------
 insert into public.jobs (id, address, description, category, status, offered_at)
 values ('30000000-0000-0000-0000-000000000009', '9 Old St', 'Hedge trim', 'gardening', 'offered', now() - interval '25 hours');
