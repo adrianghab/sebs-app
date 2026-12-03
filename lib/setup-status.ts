@@ -89,7 +89,7 @@ export async function setupChecks(): Promise<SetupCheck[]> {
       key: "xero-sync",
       label: "Paid invoices update automatically",
       state: syncOk ? "ok" : "todo",
-      detail: syncOk ? "When a customer pays in Xero the job is marked paid within the hour." : "Use the Check Xero for payments button on Money until this is set up.",
+      detail: syncOk ? "When a customer pays in Xero the job is marked paid within a day (hourly on Vercel Pro)." : "Use the Check Xero for payments button on Money until this is set up.",
       fix: syncOk ? undefined : "Add the Xero webhook (/api/xero/webhook), set XERO_WEBHOOK_KEY and CRON_SECRET.",
     });
   }

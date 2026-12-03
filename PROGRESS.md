@@ -35,9 +35,9 @@ https://github.com/adrianghab/sebs-app (private), branch `main`. CI (`.github/wo
 
 ## Deploy status (2 Dec)
 
-- **Vercel: live** at https://sebs-app-virid.vercel.app (project `sebs-app`, team "Adrian's projects", **Pro plan**). Deploys automatically on every push to `main`. Region syd1.
+- **Vercel: live** at https://sebs-app-virid.vercel.app (project `sebs-app`, team "Adrian's projects", **Hobby plan** (Pro not active yet)). Deploys automatically on every push to `main`. Region syd1.
 - Env vars set with **placeholders** (Adrian's call, to be replaced): NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, SUPABASE_SECRET_KEY, CUSTOMER_LINK_SECRET, CRON_SECRET. Real values: EMAIL_FROM, EMAIL_REPLY_TO, INVOICE_PROVIDER=manual. NEXT_PUBLIC_SITE_URL is ignored on Vercel (`lib/site.ts` uses VERCEL_PROJECT_PRODUCTION_URL).
-- Not set yet: RESEND_*, GOOGLE_REVIEW_URL, XERO_*. Xero sync cron runs hourly (Pro). Supabase is on Pro (no pausing, daily backups).
+- Not set yet: RESEND_*, GOOGLE_REVIEW_URL, XERO_*. Xero sync cron runs daily (Vercel is still on Hobby as of 4 Dec; hourly "17 * * * *" needs Pro, and Hobby rejects the deploy). Supabase is on Pro (no pausing, daily backups).
 - Supabase (Pro): emailed Charlie (2 Dec, 4:3x pm) a prompt for his Claude: create/use project (Sydney), invite adrian@pacedigital.au as Owner, set Site URL + redirects, turn off public sign-ups. He does NOT run SQL or send keys.
 - **When Adrian has accepted the invite** (Claude does this in the built-in browser): paste `supabase/setup.sql` in the SQL editor; Auth > Users > add elementsdefence@gmail.com (auto confirm) then `update public.profiles set role = 'owner' where email = 'elementsdefence@gmail.com';`; Magic Link template from `supabase/templates/magic-link.html` (subject "Your Elements Defence sign-in link"); check pg_cron job `flag-stale-offers` exists. Adrian pastes URL, publishable key, secret key, plus fresh CUSTOMER_LINK_SECRET and CRON_SECRET into Vercel (Claude doesn't type keys). Redeploy, sign in as Seb, check /owner/settings.
 - Later: Supabase Auth SMTP via Resend (built-in mailer only sends a few emails an hour).
