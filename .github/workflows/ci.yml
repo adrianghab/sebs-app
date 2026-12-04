@@ -35,8 +35,8 @@ jobs:
         run: bash scripts/build-setup-sql.sh && git diff --exit-code supabase/setup.sql
       - run: npm run build
 
-  # Deploys main to Charlie's Vercel Pro team once the checks pass.
-  # Needs repo secrets VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID; skipped until they exist.
+  # Deploys main to Charlie's Vercel Pro team (pacedigitalcharlie / sebs-app) once the checks pass.
+  # Only the token is secret (repo secret VERCEL_TOKEN); skipped until it exists.
   deploy:
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -44,8 +44,8 @@ jobs:
     concurrency: production
     env:
       VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_ORG_ID: team_9g7kDOdhVr7ljLsPUCBijOuk
+      VERCEL_PROJECT_ID: prj_A7R4p3effal8Zpokn69wNcvH0imh
     steps:
       - name: Skip if Vercel isn't connected yet
         id: ready
