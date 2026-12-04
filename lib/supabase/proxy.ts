@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { supabaseUrl, supabasePublishableKey } from "@/lib/supabase/env";
 
 /** Paths anyone can open without signing in. */
 const PUBLIC_PREFIXES = ["/auth", "/c/", "/r/", "/api/inbound", "/api/cron", "/api/xero/webhook", "/manifest.webmanifest", "/sw.js", "/offline.html"];
@@ -7,14 +8,14 @@ const PUBLIC_PREFIXES = ["/auth", "/c/", "/r/", "/api/inbound", "/api/cron", "/a
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
 
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+  if (!supabaseUrl || !supabasePublishableKey) {
     return supabaseResponse;
   }
 
   // Create a new client per request (Fluid compute).
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    supabaseUrl,
+    supabasePublishableKey,
     {
       cookies: {
         getAll() {
