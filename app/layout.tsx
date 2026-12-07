@@ -10,7 +10,7 @@ const defaultUrl = siteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(defaultUrl),
-  title: { default: "Elements Defence", template: "%s · Elements Defence" },
+  title: { default: "Elements Defence", template: "%s | Elements Defence" },
   description: "Jobs, trades and quotes for Elements Defence.",
   appleWebApp: { capable: true, title: "Elements", statusBarStyle: "default" },
 };

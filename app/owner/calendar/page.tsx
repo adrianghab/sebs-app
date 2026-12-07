@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { Tag } from "@/components/blocks";
 import { format } from "date-fns";
 import { createClient } from "@/lib/supabase/server";
 import { requireOwner } from "@/lib/auth";
-import { inSydney, jobRef } from "@/lib/format";
+import { inSydney } from "@/lib/format";
 import { StatusBadge } from "@/components/status-badge";
 
 export const metadata = { title: "Calendar" };
@@ -30,31 +31,32 @@ export default async function CalendarPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-5">
       <h1 className="text-2xl">Calendar</h1>
-      {days.size === 0 ? <p className="text-sm text-muted-foreground">Nothing booked yet.</p> : null}
+      {days.size === 0 ? <p className="text-[15px] text-charcoal">Nothing booked yet. Booked jobs show here by day.</p> : null}
       {[...days.entries()].map(([day, list]) => (
         <section key={day}>
-          <h2 className={day === today ? "mb-2 text-base text-brand" : "mb-2 text-base"}>
-            {day === today ? "Today · " : ""}
+          <h2 className={day === today ? "mb-1 text-[17px] font-semibold text-brand" : "mb-1 text-[17px] font-semibold"}>
+            {day === today ? "Today, " : ""}
             {format(new Date(`${day}T12:00:00`), "EEEE d MMMM")}
           </h2>
-          <ul className="space-y-2">
+          <ul className="divide-y border-y">
             {list.map((j) => (
               <li key={j.id}>
-                <Link href={`/owner/jobs/${j.id}`} className="flex gap-3 rounded-lg border p-3 hover:shadow-md">
+                <Link href={`/owner/jobs/${j.id}`} className="flex gap-3 py-3">
                   <div className="w-20 shrink-0 text-sm font-semibold">
                     {format(inSydney(j.scheduled_start!), "h:mmaaa")}
                     <br />
-                    <span className="font-normal text-muted-foreground">to {j.scheduled_end ? format(inSydney(j.scheduled_end), "h:mmaaa") : "?"}</span>
+                    <span className="font-normal text-charcoal">to {j.scheduled_end ? format(inSydney(j.scheduled_end), "h:mmaaa") : "?"}</span>
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="font-heading font-bold">
-                      {j.category?.label} · {j.suburb ?? j.address}
+                    <p className="truncate font-semibold leading-[22px]">{j.address}</p>
+                    <p className="truncate text-sm text-charcoal">
+                      {[j.suburb, j.trade?.business_name].filter(Boolean).join(", ")}
                     </p>
-                    <p className="text-sm text-charcoal">
-                      {j.trade?.business_name} · {jobRef(j.ref)}
-                    </p>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      {j.category?.label ? <Tag>{j.category.label}</Tag> : null}
+                      <StatusBadge status={j.status} />
+                    </div>
                   </div>
-                  <StatusBadge status={j.status} className="self-start" />
                 </Link>
               </li>
             ))}

@@ -30,7 +30,7 @@ export default async function AgentJobPage({ params }: { params: Promise<{ id: s
         <h1 className="text-2xl">{job.address}{job.suburb ? `, ${job.suburb}` : ""}</h1>
         <p className="font-semibold text-brand">{AGENT_STATUS[job.status ?? ""] ?? job.status}</p>
       </header>
-      <section className="space-y-2 rounded-lg border p-4 text-sm">
+      <section className="space-y-2 border-t pt-5 text-[15px]">
         <p className="whitespace-pre-wrap">{job.description}</p>
         <dl className="grid grid-cols-2 gap-3 pt-2">
           <div>
@@ -49,7 +49,7 @@ export default async function AgentJobPage({ params }: { params: Promise<{ id: s
           ) : null}
         </dl>
       </section>
-      <section className="space-y-3 rounded-lg border p-4">
+      <section className="space-y-3 border-t pt-5">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-base">Photos</h2>
           {["new", "offered", "quoted"].includes(job.status ?? "") ? <AgentPhotos jobId={id} /> : null}

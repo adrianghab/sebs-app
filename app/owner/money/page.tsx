@@ -56,85 +56,86 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-6">
       <h1 className="text-2xl">Money</h1>
-      <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Tile label="Booked work (customer price)" value={money(booked)} />
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-5 border-t pt-5 md:grid-cols-4">
+        <Tile label="Booked work" value={money(booked)} />
         <Tile label="Invoiced, not paid" value={money(outstanding)} tone={outstanding ? "warn" : undefined} />
         <Tile label="Paid this month" value={money(paidThisMonth)} />
         <Tile label="Your commission" value={money(earned)} sub={`${money(earnedDue)} from paid jobs`} tone="brand" />
       </dl>
 
       {owed.length ? (
-        <section className="rounded-lg border p-4">
-          <h2 className="mb-2 text-base">Upsell shares you owe</h2>
+        <section className="border-t pt-5">
+          <h2 className="mb-2 text-[17px] font-semibold">Upsell shares you owe</h2>
           <ul className="space-y-1 text-sm">
             {owed.map((c, i) => (
               <li key={i} className="flex justify-between">
                 <span>
                   {c.trade?.business_name} <span className="text-muted-foreground">({c.status === "due" ? "customer paid" : "waiting on payment"})</span>
                 </span>
-                <strong>{money(c.amount_cents)}</strong>
+                <strong className="tabular-nums">{money(c.amount_cents)}</strong>
               </li>
             ))}
           </ul>
         </section>
       ) : null}
 
-      <section className="rounded-lg border">
-        <h2 className="border-b p-4 text-base">Invoices</h2>
+      <section className="border-t pt-5">
+        <h2 className="mb-1 text-[17px] font-semibold">Invoices</h2>
         {invoices?.length ? (
           <ul className="divide-y">
             {invoices.map((inv) => (
-              <li key={inv.id} className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm">
+              <li key={inv.id} className="flex items-center justify-between gap-3 py-3">
                 <div>
                   <Link href={`/owner/jobs/${inv.job?.id}`} className="font-semibold hover:text-brand">
-                    {jobRef(inv.job?.ref)} · {inv.job?.customer?.name ?? inv.job?.address}
+                    {inv.job?.customer?.name ?? inv.job?.address}
                   </Link>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-sm text-charcoal">
+                    {jobRef(inv.job?.ref)},{" "}
                     {inv.paid_at ? `Paid ${dateOnly(inv.paid_at)}` : inv.sent_at ? `Sent ${dateOnly(inv.sent_at)}` : inv.provider === "manual" ? "Raise this one in Xero" : "Draft"}
                   </p>
                 </div>
-                <span className={cn("font-bold", inv.status === "paid" && "text-brand")}>{money(inv.amount_cents)}</span>
+                <span className={cn("shrink-0 font-semibold tabular-nums", inv.status === "paid" && "text-brand")}>{money(inv.amount_cents)}</span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="p-4 text-sm text-muted-foreground">Invoices appear here once you approve finished jobs.</p>
+          <p className="py-2 text-sm text-charcoal">Invoices appear here once you approve finished jobs.</p>
         )}
       </section>
-      <section className="rounded-lg border">
-        <h2 className="border-b p-4 text-base">Earnings by service</h2>
+      <section className="border-t pt-5">
+        <h2 className="mb-1 text-[17px] font-semibold">Earnings by service</h2>
         {services.length ? (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="text-left text-xs text-muted-foreground">
+            <table className="w-full text-[15px] tabular-nums">
+              <thead className="text-left text-sm text-charcoal">
                 <tr>
-                  <th className="p-3 font-semibold">Service</th>
-                  <th className="p-3 text-right font-semibold">Jobs</th>
-                  <th className="p-3 text-right font-semibold">Work sold</th>
-                  <th className="p-3 text-right font-semibold">Your commission</th>
-                  <th className="p-3 text-right font-semibold">Per job</th>
+                  <th className="px-2 py-3 font-semibold">Service</th>
+                  <th className="px-2 py-3 text-right font-semibold">Jobs</th>
+                  <th className="px-2 py-3 text-right font-semibold">Work sold</th>
+                  <th className="px-2 py-3 text-right font-semibold">Your commission</th>
+                  <th className="px-2 py-3 text-right font-semibold">Per job</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
                 {services.map((r) => (
                   <tr key={r.label}>
-                    <td className="p-3 font-semibold">{r.label}</td>
-                    <td className="p-3 text-right">{r.jobs}</td>
-                    <td className="p-3 text-right">{money(r.revenue)}</td>
-                    <td className="p-3 text-right font-bold text-brand">{money(r.commission)}</td>
-                    <td className="p-3 text-right">{money(Math.round(r.commission / r.jobs))}</td>
+                    <td className="px-2 py-3 font-semibold">{r.label}</td>
+                    <td className="px-2 py-3 text-right">{r.jobs}</td>
+                    <td className="px-2 py-3 text-right">{money(r.revenue)}</td>
+                    <td className="px-2 py-3 text-right font-bold text-brand">{money(r.commission)}</td>
+                    <td className="px-2 py-3 text-right">{money(Math.round(r.commission / r.jobs))}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         ) : (
-          <p className="p-4 text-sm text-muted-foreground">Shows once jobs are invoiced. Use it to see which services earn the most.</p>
+          <p className="py-2 text-sm text-charcoal">Shows once jobs are invoiced. Use it to see which services earn the most.</p>
         )}
       </section>
 
-      <section className="rounded-lg border p-4 text-sm">
-        <h2 className="mb-1 text-base">Invoicing</h2>
+      <section className="border-t pt-5 text-[15px]">
+        <h2 className="mb-1 text-[17px] font-semibold">Invoicing</h2>
         {xeroResult === "connected" ? <p className="mb-2 font-semibold text-brand">Xero connected.</p> : null}
         {xeroResult === "error" ? <p className="mb-2 font-semibold text-danger">Xero didn&apos;t connect. Try again.</p> : null}
         {provider === "manual" ? (
@@ -159,10 +160,10 @@ export default async function MoneyPage({ searchParams }: { searchParams: Promis
 
 function Tile({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: "brand" | "warn" }) {
   return (
-    <div className={cn("rounded-lg border p-4", tone === "brand" && "border-brand bg-brand text-primary-foreground", tone === "warn" && "border-warning/50")}>
-      <dt className={cn("text-xs", tone === "brand" ? "text-primary-foreground/80" : "text-muted-foreground")}>{label}</dt>
-      <dd className="font-heading text-2xl font-bold">{value}</dd>
-      {sub ? <p className={cn("text-xs", tone === "brand" ? "text-primary-foreground/80" : "text-muted-foreground")}>{sub}</p> : null}
+    <div>
+      <dt className="text-sm text-charcoal">{label}</dt>
+      <dd className={cn("font-heading text-2xl font-bold tabular-nums", tone === "brand" && "text-brand", tone === "warn" && "text-warning")}>{value}</dd>
+      {sub ? <p className="text-sm text-charcoal">{sub}</p> : null}
     </div>
   );
 }

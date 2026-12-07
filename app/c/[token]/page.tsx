@@ -61,14 +61,14 @@ export default async function CustomerPage({ params }: { params: Promise<{ token
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 p-6">
       <Image src="/logo.png" alt="Elements Defence" width={150} height={67} priority />
       {content}
-      <p className="mt-auto text-center text-xs text-muted-foreground">Elements Defence · Manly NSW</p>
+      <p className="mt-auto text-center text-xs text-muted-foreground">Elements Defence, Manly NSW</p>
     </main>
   );
 }
 
 function Message({ title, icon, children }: { title: string; icon?: boolean; children: React.ReactNode }) {
   return (
-    <div className="space-y-2 rounded-lg border bg-card p-5">
+    <div className="space-y-2 rounded-xl bg-muted p-5">
       {icon ? <CalendarCheck className="size-8 text-brand" /> : null}
       <h1 className="text-xl">{title}</h1>
       <p className="text-sm">{children}</p>

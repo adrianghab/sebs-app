@@ -2,13 +2,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Mail, MapPin, Phone, TriangleAlert } from "lucide-react";
 import { StatusBadge } from "@/components/status-badge";
+import { ActionPanel, Section, StatusNote, StepTrack, Tag } from "@/components/blocks";
 import { PhotoGrid } from "@/components/photo-grid";
 import { categories, jobDetail, type JobDetail } from "@/lib/queries/owner";
 import { createClient } from "@/lib/supabase/server";
 import { signPhotos } from "@/lib/photos";
 import { customerLinkUrl } from "@/lib/customer-link";
 import { ago, dateOnly, dateTime, jobRef, money, timeWindow } from "@/lib/format";
-import { ownerNextStep } from "@/lib/status";
+import { JOB_STEPS, jobStepIndex, ownerNextStep } from "@/lib/status";
 import { cn } from "@/lib/utils";
 import {
   ApproveButton,
@@ -55,28 +56,38 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
         <ArrowLeft className="size-4" /> Board
       </Link>
 
-      <header className="space-y-1">
-        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <span className="font-semibold">{jobRef(job.ref)}</span>
-          <StatusBadge status={job.status} />
-          {job.source === "upsell" && parent ? (
-            <Link href={`/owner/jobs/${parent.id}`} className="underline">
-              Upsell from {jobRef(parent.ref)}
-              {job.finder ? ` · found by ${job.finder.business_name}` : ""}
-            </Link>
-          ) : null}
-          {job.source === "email" ? <span>From email</span> : null}
+      <header className="space-y-2">
+        <div>
+          <h1 className="text-2xl leading-[30px]">{job.address}</h1>
+          <p className="flex items-center gap-1 text-[15px] text-charcoal">
+            <MapPin className="size-4" aria-hidden /> {job.suburb ?? "No suburb"}
+            <span className="ml-auto text-sm">{jobRef(job.ref)}</span>
+          </p>
         </div>
-        <h1 className="text-2xl">
-          {catLabel.get(job.category ?? "") ?? "No category"} · {job.suburb ?? "No suburb"}
-        </h1>
-        <p className="flex items-center gap-1 text-sm text-charcoal">
-          <MapPin className="size-4" /> {job.address}
-        </p>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {job.category ? <Tag>{catLabel.get(job.category) ?? job.category}</Tag> : <Tag tone="warning">No trade type</Tag>}
+          <StatusBadge status={job.status} />
+          {job.source === "email" ? <Tag>From email</Tag> : null}
+          {job.source === "agent" ? <Tag>From agent</Tag> : null}
+        </div>
+        {job.source === "upsell" && parent ? (
+          <p className="text-sm text-charcoal">
+            Upsell from{" "}
+            <Link href={`/owner/jobs/${parent.id}`} className="font-semibold text-brand underline">
+              {jobRef(parent.ref)}
+            </Link>
+            {job.finder ? `, found by ${job.finder.business_name}` : ""}
+          </p>
+        ) : null}
+        {job.status !== "cancelled" ? (
+          <div className="pt-2">
+            <StepTrack steps={JOB_STEPS} current={jobStepIndex(job.status)} />
+          </div>
+        ) : null}
       </header>
 
       {job.attention_reason || openProblems.length ? (
-        <div className="flex items-start gap-2 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm">
+        <div className="flex items-start gap-2 rounded-xl bg-warning/12 p-3 text-sm">
           <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warning" />
           <div>
             {job.attention_reason ? <p className="font-semibold">{job.attention_reason}</p> : null}
@@ -94,12 +105,12 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
       <Card title="Details" action={<EditJobButton job={job} categories={activeCats} />}>
         <p className="whitespace-pre-wrap text-sm">{job.description}</p>
         {job.customer ? (
-          <div className="mt-4 grid gap-1 rounded-md bg-secondary p-3 text-sm">
+          <div className="mt-4 grid gap-1.5 rounded-lg bg-muted p-3 text-[15px]">
             <div className="flex items-start justify-between gap-2">
-              <p className="font-semibold">
-              {job.customer.name}
-              {job.customer.agency_name ? ` · ${job.customer.agency_name}` : ""}
-              </p>
+              <div>
+                <p className="font-semibold">{job.customer.name}</p>
+                {job.customer.agency_name ? <p className="text-sm text-charcoal">{job.customer.agency_name}</p> : null}
+              </div>
               <EditCustomerButton jobId={job.id} customer={job.customer} />
             </div>
             {job.customer.phone ? (
@@ -119,10 +130,10 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
       </Card>
 
       {job.inbound ? (
-        <details className="rounded-lg border bg-card p-4 text-sm">
-          <summary className="cursor-pointer font-heading font-bold">Original email</summary>
-          <p className="mt-2 text-xs text-muted-foreground">
-            From {job.inbound.from_address} · {dateTime(job.inbound.received_at)}
+        <details className="border-t pt-5 text-sm">
+          <summary className="flex min-h-9 cursor-pointer items-center text-[17px] font-semibold">Original email</summary>
+          <p className="mt-2 text-xs text-charcoal">
+            From {job.inbound.from_address}, {dateTime(job.inbound.received_at)}
           </p>
           <p className="font-semibold">{job.inbound.subject}</p>
           <p className="mt-2 whitespace-pre-wrap text-charcoal">{String((job.inbound.raw as { text?: string } | null)?.text ?? "").slice(0, 4000)}</p>
@@ -135,7 +146,7 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
 
       {job.offers.length ? (
         <Card title={`Quotes (${job.offers.filter((o) => o.status === "accepted" || o.status === "won").length} of ${job.offers.length})`}>
-          <ul className="divide-y">
+          <ul className="divide-y border-y">
             {job.offers
               .slice()
               .sort((a, b) => (a.quote_cents ?? Infinity) - (b.quote_cents ?? Infinity))
@@ -143,18 +154,20 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
                 <li key={o.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
                   <div className="min-w-0 space-y-0.5">
                     <p className="font-semibold">{o.trade?.business_name}</p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-sm text-charcoal">
                       {o.status === "offered" ? `Offered ${ago(o.offered_at)}, no reply yet` : null}
                       {o.status === "declined" ? "Declined" : null}
                       {o.status === "lost" ? "Not picked" : null}
                       {o.status === "won" ? "Picked" : null}
                       {o.status === "accepted" ? `Quoted ${ago(o.responded_at)}` : null}
-                      {o.trade?.insurance_expiry ? ` · Insurance to ${dateOnly(o.trade.insurance_expiry)}` : " · No insurance on file"}
+                    </p>
+                    <p className="text-xs text-charcoal">
+                      {o.trade?.insurance_expiry ? `Insured to ${dateOnly(o.trade.insurance_expiry)}` : "No insurance on file"}
                     </p>
                     {o.quote_note ? <p className="text-sm text-charcoal">“{o.quote_note}”</p> : null}
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className={cn("text-lg font-bold", o.status === "won" && "text-brand")}>{money(o.quote_cents)}</span>
+                    <span className={cn("text-lg font-bold tabular-nums", o.status === "won" && "text-brand")}>{money(o.quote_cents)}</span>
                     {o.status === "accepted" && ["offered", "quoted"].includes(job.status) ? (
                       <PickWinnerButton
                         jobId={job.id}
@@ -210,11 +223,11 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
           <ul className="divide-y">
             {job.notes.map((n) => (
               <li key={n.id} className="space-y-2 py-3">
-                <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                  <span className="font-semibold text-ink">{n.author?.full_name ?? "Trade"}</span>
+                <div className="flex flex-wrap items-center gap-2 text-xs text-charcoal">
+                  <span className="text-sm font-semibold text-ink">{n.author?.full_name ?? "Trade"}</span>
                   <span>{dateTime(n.created_at)}</span>
                   <NoteKind kind={n.kind} />
-                  {n.resolved_at ? <span>Resolved</span> : null}
+                  {n.resolved_at ? <Tag>Resolved</Tag> : null}
                 </div>
                 <p className="text-sm">{n.body}</p>
                 {!n.resolved_at && (n.kind === "cant_complete" || n.kind === "return_visit") ? (
@@ -294,30 +307,29 @@ function NextStep({ job, next, commissionPct }: { job: JobDetail; next: string |
       in_progress: `${job.trade?.business_name ?? "The trade"} is on site.`,
       paid: "All done and paid.",
     };
-    return <Panel title="Status">{waiting[job.status] ?? ""}</Panel>;
+    return <Panel title={waiting[job.status] ?? "With the trade."} />;
   }
   return (
-    <section className="rounded-lg border-2 border-brand-bright bg-accent/60 p-4">
-      <h2 className="mb-2 text-base">Your next step: {next}</h2>
+    <ActionPanel title={next}>
       <div className="flex flex-wrap items-center gap-3">
         {job.status === "new" ? (
           <>
             <OfferButton jobId={job.id} disabled={!job.category} />
-            <span className="text-sm text-muted-foreground">
-              {job.photos.length ? `${job.photos.length} photo${job.photos.length === 1 ? "" : "s"} attached` : "Tip: add photos first"}
+            <span className="text-sm">
+              {job.photos.length ? `${job.photos.length} photo${job.photos.length === 1 ? "" : "s"} attached` : "Add photos first so trades can quote properly."}
             </span>
           </>
         ) : null}
-        {job.status === "quoted" ? <p className="text-sm">Pick a quote below. You&apos;ll set the customer price ({commissionPct}% is yours).</p> : null}
+        {job.status === "quoted" ? <p className="text-sm">Pick a quote under Quotes. You set the customer price, and {commissionPct}% of it is yours.</p> : null}
         {job.status === "done" ? (
           <>
             <ApproveButton jobId={job.id} />
-            {job.financials?.customer_price_cents == null ? <span className="text-sm text-danger">Set the customer price first.</span> : null}
+            {job.financials?.customer_price_cents == null ? <span className="text-sm font-semibold">Set the customer price under Money first.</span> : null}
           </>
         ) : null}
         {job.status === "invoiced" ? <MarkPaidButton jobId={job.id} /> : null}
       </div>
-    </section>
+    </ActionPanel>
   );
 }
 
@@ -338,7 +350,7 @@ function Timeline({ job }: { job: JobDetail }) {
         {steps.map(([label, at]) => (
           <li key={label} className="flex justify-between gap-3">
             <span>{label}</span>
-            <span className="text-muted-foreground">{dateTime(at)}</span>
+            <span className="tabular-nums text-charcoal">{dateTime(at)}</span>
           </li>
         ))}
       </ol>
@@ -348,41 +360,32 @@ function Timeline({ job }: { job: JobDetail }) {
 
 function Card({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="rounded-lg border bg-card p-4">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="text-base">{title}</h2>
-        {action}
-      </div>
+    <Section title={title} action={action}>
       {children}
-    </section>
+    </Section>
   );
 }
 
-function Panel({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="rounded-lg border bg-secondary p-4 text-sm">
-      <h2 className="mb-1 text-base">{title}</h2>
-      {children}
-    </section>
-  );
+function Panel({ title, children }: { title: string; children?: React.ReactNode }) {
+  return <StatusNote title={title}>{children}</StatusNote>;
 }
 
 function Stat({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
     <div>
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className={cn("font-semibold", strong && "text-brand")}>{value}</dd>
+      <dt className="text-sm text-charcoal">{label}</dt>
+      <dd className={cn("text-lg font-semibold tabular-nums", strong && "text-brand")}>{value}</dd>
     </div>
   );
 }
 
 function NoteKind({ kind }: { kind: string }) {
-  const map: Record<string, [string, string]> = {
-    note: ["Note", "bg-secondary text-charcoal"],
-    upsell: ["Possible upsell", "bg-brand-bright text-ink"],
-    cant_complete: ["Can't complete", "bg-danger/15 text-ink"],
-    return_visit: ["Return visit", "bg-warning/15 text-ink"],
+  const map: Record<string, [string, "neutral" | "brand" | "warning" | "danger"]> = {
+    note: ["Note", "neutral"],
+    upsell: ["Possible upsell", "brand"],
+    cant_complete: ["Can't complete", "danger"],
+    return_visit: ["Return visit", "warning"],
   };
-  const [label, tone] = map[kind] ?? [kind, ""];
-  return <span className={cn("rounded-full px-2 py-0.5 font-semibold", tone)}>{label}</span>;
+  const [label, tone] = map[kind] ?? [kind, "neutral"];
+  return <Tag tone={tone}>{label}</Tag>;
 }

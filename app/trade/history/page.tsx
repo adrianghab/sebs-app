@@ -12,11 +12,11 @@ export default async function TradeHistory() {
     <div className="mx-auto max-w-2xl">
       <h1 className="mb-4 text-2xl">History</h1>
       {history.length ? (
-        <div className="space-y-2">
+        <ul className="divide-y">
           {history.map((j) => (
             <TradeJobCard key={j.id} job={j} category={labels.get(j.category ?? "")} />
           ))}
-        </div>
+        </ul>
       ) : (
         <p className="text-sm text-muted-foreground">Finished and closed jobs show up here.</p>
       )}

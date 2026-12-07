@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, MapPin, Navigation } from "lucide-react";
+import { ArrowLeft, Navigation } from "lucide-react";
 import { PhotoGrid } from "@/components/photo-grid";
+import { ActionPanel, Section, StatusNote, Tag } from "@/components/blocks";
 import { requireTrade } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { categoryLabels, tradeJob } from "@/lib/queries/trade";
@@ -44,15 +45,21 @@ export default async function TradeJobPage({ params }: { params: Promise<{ id: s
         <ArrowLeft className="size-4" /> Jobs
       </Link>
 
-      <header className="space-y-1">
-        <h1 className="text-2xl">
-          {labels.get(job.category ?? "") ?? "Job"} · {job.suburb ?? ""}
-        </h1>
-        <a href={mapsUrl} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-sm text-brand">
-          <MapPin className="size-4" /> {job.address} <Navigation className="size-3.5" />
+      <header className="space-y-2">
+        <div>
+          <h1 className="text-2xl leading-[30px]">{job.address}</h1>
+          <p className="text-[15px] text-charcoal">{job.suburb}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {job.category ? <Tag>{labels.get(job.category) ?? job.category}</Tag> : null}
+          {job.customer_name ? <Tag>For {job.customer_name}</Tag> : null}
+        </div>
+        <a href={mapsUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-semibold text-brand">
+          <Navigation className="size-4" aria-hidden /> Directions
         </a>
-        <p className="text-sm text-muted-foreground">Customer: {job.customer_name ?? "—"}</p>
       </header>
+
+      <NextAction status={status} offerStatus={job.offer_status} cancelled={!!job.cancelled} window={job.scheduled_start ? timeWindow(job.scheduled_start, job.scheduled_end) : null} jobId={id} />
 
       <Card title="The job">
         <p className="whitespace-pre-wrap text-sm">{job.description}</p>
@@ -69,22 +76,11 @@ export default async function TradeJobPage({ params }: { params: Promise<{ id: s
         </Card>
       ) : null}
 
-      {status === "closed" ? (
-        <Card title="Closed">
-          <p className="text-sm">
-            {job.cancelled
-              ? "This job was cancelled."
-              : job.offer_status === "declined"
-                ? "You passed on this one."
-                : "This one went to another trade. Thanks for quoting."}
-          </p>
-        </Card>
-      ) : null}
 
       {job.is_mine ? (
         <Card title="Your job">
-          <p className="mb-3 text-sm">
-            Agreed price: <strong>{money(job.agreed_quote_cents)}</strong>
+          <p className="mb-3 text-[15px]">
+            Agreed price: <strong className="tabular-nums">{money(job.agreed_quote_cents)}</strong>
             {job.scheduled_start ? (
               <>
                 <br />
@@ -101,8 +97,6 @@ export default async function TradeJobPage({ params }: { params: Promise<{ id: s
             />
           ) : null}
 
-          {status === "scheduled" ? <StartJobButton jobId={id} /> : null}
-
           {status === "in_progress" ? (
             <div className="space-y-4">
               <JobPhotoButtons jobId={id} />
@@ -111,9 +105,6 @@ export default async function TradeJobPage({ params }: { params: Promise<{ id: s
             </div>
           ) : null}
 
-          {status === "done" ? <p className="text-sm">Marked done. Seb is checking it and will invoice the customer.</p> : null}
-          {status === "invoiced" ? <p className="text-sm">Invoiced. Waiting on the customer to pay.</p> : null}
-          {status === "paid" ? <p className="text-sm">Paid. Thanks for a great job.</p> : null}
         </Card>
       ) : null}
 
@@ -122,9 +113,10 @@ export default async function TradeJobPage({ params }: { params: Promise<{ id: s
           {notes?.length ? (
             <ul className="mb-4 space-y-2">
               {notes.map((n) => (
-                <li key={n.id} className="rounded-md bg-secondary p-2 text-sm">
-                  <span className="text-xs text-muted-foreground">
-                    {dateTime(n.created_at)} · {n.kind === "upsell" ? "Other work" : n.kind === "note" ? "Note" : "Problem"}
+                <li key={n.id} className="rounded-lg bg-muted p-3 text-sm">
+                  <span className="flex items-center gap-2 text-xs text-charcoal">
+                    <Tag tone={n.kind === "upsell" ? "brand" : n.kind === "note" ? "neutral" : "warning"}>{n.kind === "upsell" ? "Other work" : n.kind === "note" ? "Note" : "Problem"}</Tag>
+                    {dateTime(n.created_at)}
                   </span>
                   <p>{n.body}</p>
                 </li>
@@ -140,9 +132,44 @@ export default async function TradeJobPage({ params }: { params: Promise<{ id: s
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-3 rounded-lg border bg-card p-4">
-      <h2 className="text-base">{title}</h2>
-      {children}
-    </section>
+    <Section title={title}>
+      <div className="space-y-3">{children}</div>
+    </Section>
   );
+}
+
+/** The one thing to do now, as the solid brand panel (DESIGN.md). */
+function NextAction({
+  status,
+  offerStatus,
+  cancelled,
+  window,
+  jobId,
+}: {
+  status: string | null;
+  offerStatus: string | null;
+  cancelled: boolean;
+  window: string | null;
+  jobId: string;
+}) {
+  if (status === "open" && offerStatus === "offered")
+    return <ActionPanel title="Send Seb your quote"><p>Put your price in under Quote this job. Seb picks a winner and you&apos;ll get an email either way.</p></ActionPanel>;
+  if (status === "open") return <StatusNote title="Quote sent. Waiting on Seb to pick." />;
+  if (status === "accepted")
+    return <ActionPanel title="You won it. Pick a time"><p>Choose one of the customer&apos;s times under Your job, or suggest others.</p></ActionPanel>;
+  if (status === "scheduled")
+    return (
+      <ActionPanel title={window ? `Booked ${window}` : "Booked"}>
+        <p>Tap Start job when you arrive. Take before photos first.</p>
+        <StartJobButton jobId={jobId} />
+      </ActionPanel>
+    );
+  if (status === "in_progress")
+    return <ActionPanel title="Finish up"><p>Add after photos under Your job, then mark it done. Flag a problem if you can&apos;t finish.</p></ActionPanel>;
+  if (status === "done") return <StatusNote title="Done. Seb is checking it." />;
+  if (status === "invoiced") return <StatusNote title="Invoiced. Waiting on the customer to pay." />;
+  if (status === "paid") return <StatusNote title="Paid. Thanks for a great job." />;
+  if (status === "closed")
+    return <StatusNote title={cancelled ? "This job was cancelled." : offerStatus === "declined" ? "You passed on this one." : "This one went to another trade. Thanks for quoting."} />;
+  return null;
 }

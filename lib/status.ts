@@ -9,7 +9,7 @@ export const STATUS_LABEL: Record<JobStatus, string> = {
   accepted: "Winner picked",
   scheduled: "Booked",
   in_progress: "In progress",
-  done: "Done — check",
+  done: "Ready to check",
   invoiced: "Invoiced",
   paid: "Paid",
   cancelled: "Cancelled",
@@ -31,11 +31,11 @@ export function columnFor(status: JobStatus): BoardColumnId | null {
   return col ? col.id : null;
 }
 
-/** Badge colour classes per status, using brand tokens only. */
+/** Badge colour classes per status: tinted, brand tokens only (DESIGN.md). */
 export function statusTone(status: JobStatus): string {
   switch (status) {
     case "new":
-      return "bg-brand-light/30 text-ink";
+      return "bg-brand-light/25 text-ink";
     case "offered":
     case "quoted":
       return "bg-accent text-accent-foreground";
@@ -43,16 +43,35 @@ export function statusTone(status: JobStatus): string {
     case "scheduled":
       return "bg-brand/10 text-brand";
     case "in_progress":
-      return "bg-brand-bright text-ink";
+      return "bg-brand-bright/20 text-brand";
     case "done":
       return "bg-warning/15 text-ink";
     case "invoiced":
-      return "bg-charcoal/10 text-charcoal";
+      return "bg-muted text-charcoal";
     case "paid":
-      return "bg-brand text-primary-foreground";
+      return "bg-brand-bright text-ink";
     case "cancelled":
-      return "bg-mist/40 text-charcoal";
+      return "bg-muted text-charcoal line-through";
   }
+}
+
+/** The job's real sequence, for the step track on job pages. */
+export const JOB_STEPS = ["Lead", "Quotes", "Winner", "Booked", "On site", "Check", "Paid"];
+
+export function jobStepIndex(status: JobStatus): number {
+  const index: Record<JobStatus, number> = {
+    new: 0,
+    offered: 1,
+    quoted: 1,
+    accepted: 2,
+    scheduled: 3,
+    in_progress: 4,
+    done: 5,
+    invoiced: 6,
+    paid: 7,
+    cancelled: -1,
+  };
+  return index[status];
 }
 
 /** What the owner needs to do next, or null if it's with someone else. */

@@ -285,7 +285,7 @@ export function ResolveProblemButton({ noteId, jobId }: { noteId: string; jobId:
   const { pending, run } = useAction();
   return (
     <Button size="sm" variant="outline" disabled={pending} onClick={() => run(() => resolveProblem(noteId, jobId), "Marked resolved")}>
-      <Check className="size-4" /> Resolved
+      <Check className="size-4" /> Mark resolved
     </Button>
   );
 }

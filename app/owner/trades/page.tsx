@@ -1,3 +1,4 @@
+import { Tag } from "@/components/blocks";
 import { createClient } from "@/lib/supabase/server";
 import { requireOwner } from "@/lib/auth";
 import { categories } from "@/lib/queries/owner";
@@ -38,36 +39,36 @@ export default async function TradesPage() {
         <TradeDialog categories={activeCats} />
       </div>
 
-      <ul className="space-y-2">
+      <ul className="divide-y border-y">
         {(trades ?? []).map((t) => {
           const s = stats.get(t.id) ?? { won: 0, quoted: 0 };
           const expiry = t.insurance_expiry;
           return (
-            <li key={t.id} className={cn("rounded-lg border p-4", !t.active && "opacity-60")}>
+            <li key={t.id} className={cn("py-4", !t.active && "opacity-60")}>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <p className="font-heading font-bold">
-                    {t.business_name} {!t.active ? <span className="text-xs font-normal">(paused)</span> : null}
+                  <p className="font-semibold leading-[22px]">
+                    {t.business_name} {!t.active ? <span className="text-sm font-normal text-charcoal">(paused)</span> : null}
                   </p>
+                  <p className="text-sm text-charcoal">{t.profile?.full_name}</p>
                   <p className="text-sm text-charcoal">
-                    {t.profile?.full_name} · {t.profile?.email}
-                    {t.phone ? ` · ${t.phone}` : ""}
+                    {t.phone ? <a href={`tel:${t.phone}`} className="text-brand">{t.phone}</a> : null}
+                    {t.phone && t.profile?.email ? ", " : null}
+                    {t.profile?.email}
                   </p>
                   <p className="mt-1 flex flex-wrap gap-1">
                     {t.categories.map((c) => (
-                      <span key={c} className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground">
-                        {label.get(c) ?? c}
-                      </span>
+                      <Tag key={c}>{label.get(c) ?? c}</Tag>
                     ))}
                   </p>
-                  <p className={cn("mt-1 text-xs", !expiry || expiry < today ? "text-danger" : expiry < soon ? "text-warning" : "text-muted-foreground")}>
-                    {t.licence_no ? `Licence ${t.licence_no} · ` : "No licence on file · "}
-                    {expiry ? `${expiry < today ? "Insurance expired" : "Insurance to"} ${dateOnly(expiry)}` : "No insurance on file"}
+                  <p className="mt-1 text-sm text-charcoal">{t.licence_no ? `Licence ${t.licence_no}` : "No licence on file"}</p>
+                  <p className={cn("text-sm", !expiry || expiry < today ? "font-semibold text-danger" : expiry < soon ? "font-semibold text-warning" : "text-charcoal")}>
+                    {expiry ? `${expiry < today ? "Insurance expired" : "Insured to"} ${dateOnly(expiry)}` : "No insurance on file"}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-xs text-muted-foreground">
-                    {s.won} won / {s.quoted} quoted
+                  <span className="text-sm tabular-nums text-charcoal">
+                    {s.won} won of {s.quoted} quoted
                   </span>
                   <TradeDialog categories={activeCats} trade={t} />
                 </div>
@@ -77,17 +78,18 @@ export default async function TradesPage() {
         })}
       </ul>
 
-      <section className="rounded-lg border p-4">
+      <section className="border-t pt-5">
         <div className="mb-2 flex items-center justify-between gap-2">
-          <h2 className="text-base">Real estate agents</h2>
+          <h2 className="text-[17px] font-semibold">Real estate agents</h2>
           <AddAgentDialog />
         </div>
         {agents?.length ? (
           <ul className="divide-y">
             {agents.map((a) => (
-              <li key={a.id} className={cn("flex flex-wrap items-center justify-between gap-2 py-2 text-sm", !a.active && "opacity-60")}>
+              <li key={a.id} className={cn("flex flex-wrap items-center justify-between gap-2 py-3", !a.active && "opacity-60")}>
                 <span>
-                  <span className="font-semibold">{a.profile?.full_name}</span> · {a.customer?.agency_name} · {a.profile?.email}
+                  <span className="block font-semibold">{a.profile?.full_name}</span>
+                  <span className="text-sm text-charcoal">{[a.customer?.agency_name, a.profile?.email].filter(Boolean).join(", ")}</span>
                 </span>
                 <AgentActiveToggle id={a.id} active={a.active} />
               </li>
@@ -98,13 +100,11 @@ export default async function TradesPage() {
         )}
       </section>
 
-      <section className="rounded-lg border p-4">
-        <h2 className="mb-2 text-base">Trade types</h2>
+      <section className="border-t pt-5">
+        <h2 className="mb-2 text-[17px] font-semibold">Trade types</h2>
         <p className="mb-3 flex flex-wrap gap-1">
           {activeCats.map((c) => (
-            <span key={c.slug} className="rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold">
-              {c.label}
-            </span>
+            <Tag key={c.slug}>{c.label}</Tag>
           ))}
         </p>
         <AddCategoryForm />

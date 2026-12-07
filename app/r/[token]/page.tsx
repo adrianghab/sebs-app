@@ -44,7 +44,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ token: 
     <main className="mx-auto flex min-h-dvh max-w-md flex-col gap-6 p-6">
       <Image src="/logo.png" alt="Elements Defence" width={150} height={67} priority />
       {content}
-      <p className="mt-auto text-center text-xs text-muted-foreground">Elements Defence · Manly NSW</p>
+      <p className="mt-auto text-center text-xs text-muted-foreground">Elements Defence, Manly NSW</p>
     </main>
   );
 }

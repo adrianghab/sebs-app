@@ -30,9 +30,9 @@ on conflict (id) do nothing;
 
 insert into public.customers (id, name, email, phone, type, agency_name) values
   ('cccccccc-0000-0000-0000-000000000001', 'Olivia Hart', 'olivia@example.com', '0411 000 001', 'homeowner', null),
-  ('cccccccc-0000-0000-0000-000000000002', 'Bell Property — Kate', 'kate@example.com', '0411 000 002', 'agency', 'Bell Property'),
+  ('cccccccc-0000-0000-0000-000000000002', 'Kate (Bell Property)', 'kate@example.com', '0411 000 002', 'agency', 'Bell Property'),
   ('cccccccc-0000-0000-0000-000000000003', 'James Ng', 'james@example.com', '0411 000 003', 'homeowner', null),
-  ('cccccccc-0000-0000-0000-000000000004', 'Clark & Hummel — Tom', 'tom@example.com', '0411 000 004', 'agency', 'Clark & Hummel')
+  ('cccccccc-0000-0000-0000-000000000004', 'Tom (Clark & Hummel)', 'tom@example.com', '0411 000 004', 'agency', 'Clark & Hummel')
 on conflict (id) do nothing;
 
 -- One job at every status.

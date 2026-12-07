@@ -1,11 +1,14 @@
 import { firstName } from "@/lib/format";
 
-/** "Welcome, Seb" band in the website's bright green with black text. */
-export function Welcome({ name, children }: { name: string | null | undefined; children?: React.ReactNode }) {
+/** Plain greeting at the top of a home screen. No coloured slab (DESIGN.md). */
+export function Welcome({ name, children, action }: { name: string | null | undefined; children?: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <section className="mb-5 rounded-lg bg-brand-bright px-4 py-4 text-ink md:px-6">
-      <h1 className="text-2xl">Welcome, {firstName(name)}</h1>
-      {children ? <div className="mt-1 text-sm font-medium">{children}</div> : null}
-    </section>
+    <header className="mb-5 flex items-start justify-between gap-3">
+      <div>
+        <h1 className="text-2xl leading-[30px]">Hi {firstName(name)}</h1>
+        {children ? <p className="mt-0.5 text-[15px] text-charcoal">{children}</p> : null}
+      </div>
+      {action}
+    </header>
   );
 }

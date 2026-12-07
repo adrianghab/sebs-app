@@ -37,22 +37,21 @@ type Row = { id: string | null; ref: number | null; address: string | null; subu
 function JobList({ title, jobs, empty }: { title: string; jobs: Row[]; empty?: string }) {
   return (
     <section className="mb-6">
-      <h2 className="mb-2 text-lg">{title}</h2>
+      <h2 className="mb-1 text-[17px] font-semibold">{title}</h2>
       {jobs.length ? (
-        <ul className="space-y-2">
+        <ul className="divide-y border-y">
           {jobs.map((j) => (
             <li key={j.id}>
-              <Link href={`/agent/jobs/${j.id}`} className="flex items-center gap-3 rounded-lg border p-4 hover:shadow-md">
+              <Link href={`/agent/jobs/${j.id}`} className="flex items-center gap-3 py-3.5">
                 <div className="min-w-0 flex-1">
-                  <p className="font-heading font-bold">{j.address}{j.suburb ? `, ${j.suburb}` : ""}</p>
+                  <p className="truncate font-semibold leading-[22px]">{j.address}</p>
+                  <p className="text-sm text-charcoal">{j.suburb}</p>
                   <p className="text-sm font-semibold text-brand">{AGENT_STATUS[j.status ?? ""] ?? j.status}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {jobRef(j.ref)}
-                    {j.price_cents != null ? ` · ${money(j.price_cents)}` : ""}
-                    {j.scheduled_start ? ` · ${timeWindow(j.scheduled_start, j.scheduled_end)}` : ""}
-                  </p>
+                  {j.scheduled_start ? <p className="text-sm text-charcoal">{timeWindow(j.scheduled_start, j.scheduled_end)}</p> : null}
+                  <p className="text-xs text-charcoal">{jobRef(j.ref)}</p>
                 </div>
-                <ChevronRight className="size-5 text-mist" />
+                {j.price_cents != null ? <span className="shrink-0 font-semibold tabular-nums">{money(j.price_cents)}</span> : null}
+                <ChevronRight className="size-5 shrink-0 text-mist" aria-hidden />
               </Link>
             </li>
           ))}

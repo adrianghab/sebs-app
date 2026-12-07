@@ -6,7 +6,7 @@ export function PhotoGrid({ photos, empty }: { photos: Photo[]; empty: string })
   return (
     <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
       {photos.map((p) => (
-        <li key={p.id} className="relative aspect-square overflow-hidden rounded-md border bg-secondary">
+        <li key={p.id} className="relative aspect-square overflow-hidden rounded-lg bg-muted">
           {p.url ? (
             <a href={p.url} target="_blank" rel="noreferrer">
               <img src={p.url} alt={`${p.kind} photo`} className="size-full object-cover" loading="lazy" />

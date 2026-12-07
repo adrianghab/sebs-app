@@ -18,7 +18,7 @@ export default async function TradeHome() {
   return (
     <div className="mx-auto max-w-2xl">
       <Welcome name={session.profile.full_name}>
-        {summary.length ? `You've got ${summary.join(" and ")}.` : "You're all caught up. Good on ya."}
+        {summary.length ? `You've got ${summary.join(" and ")}.` : "You're all caught up."}
       </Welcome>
 
       <Section title="New jobs to quote" empty="No new jobs right now. We'll email you when one comes in.">
@@ -46,9 +46,12 @@ export default async function TradeHome() {
 
 function Section({ title, empty, children }: { title: string; empty?: string; children: React.ReactNode[] }) {
   return (
-    <section className="mb-6">
-      <h2 className="mb-2 text-lg">{title}</h2>
-      {children.length ? <div className="space-y-2">{children}</div> : <p className="text-sm text-muted-foreground">{empty}</p>}
+    <section className="mb-7">
+      <h2 className="mb-1 flex items-baseline gap-2 text-[17px] font-semibold">
+        {title}
+        {children.length ? <span className="text-sm font-normal text-charcoal">{children.length}</span> : null}
+      </h2>
+      {children.length ? <ul className="divide-y">{children}</ul> : <p className="py-2 text-sm text-charcoal">{empty}</p>}
     </section>
   );
 }

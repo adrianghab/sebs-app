@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Tag } from "@/components/blocks";
 import { TriangleAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { requireOwner } from "@/lib/auth";
@@ -33,26 +34,35 @@ export default async function ProblemsPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <h1 className="text-2xl">Problems</h1>
-      {empty ? <p className="text-sm text-muted-foreground">No open problems. Nice.</p> : null}
-      <ul className="space-y-2">
+      {empty ? <p className="text-[15px] text-charcoal">No open problems.</p> : null}
+      <ul className="divide-y border-y">
         {ratings?.map((r) => (
-          <li key={r.id} className="space-y-2 rounded-lg border border-warning/40 bg-warning/5 p-4">
-            <Link href={`/owner/jobs/${r.job?.id}`} className="font-heading font-bold hover:text-brand">
-              {jobRef(r.job?.ref)} · {r.job?.customer?.name} rated {r.rating}/5
+          <li key={r.id} className="space-y-2 py-4">
+            <Link href={`/owner/jobs/${r.job?.id}`} className="block font-semibold leading-[22px] hover:text-brand">
+              {r.job?.customer?.name} rated {r.rating}/5
             </Link>
+            <div className="flex flex-wrap gap-1.5"><Tag tone="warning">Low rating</Tag><Tag>{jobRef(r.job?.ref)}</Tag></div>
             {r.comment ? <p className="text-sm">“{r.comment}”</p> : null}
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-charcoal">
               {ago(r.created_at)}
-              {r.job?.customer?.phone ? ` · ${r.job.customer.phone}` : ""}
+              {r.job?.customer?.phone ? (
+                <>
+                  ,{" "}
+                  <a href={`tel:${r.job.customer.phone}`} className="font-semibold text-brand">
+                    call {r.job.customer.phone}
+                  </a>
+                </>
+              ) : null}
             </p>
             {r.job ? <FollowUpReviewButton reviewId={r.id} jobId={r.job.id} /> : null}
           </li>
         ))}
         {insurance.map((t) => (
-          <li key={t.id} className="rounded-lg border border-warning/40 bg-warning/5 p-4">
-            <Link href="/owner/trades" className="font-heading font-bold hover:text-brand">
+          <li key={t.id} className="space-y-1 py-4">
+            <Link href="/owner/trades" className="block font-semibold leading-[22px] hover:text-brand">
               {t.business_name}
             </Link>
+            <div><Tag tone="warning">Insurance</Tag></div>
             <p className="text-sm">
               {!t.insurance_expiry
                 ? "No insurance on file."
@@ -69,24 +79,24 @@ export default async function ProblemsPage() {
           </li>
         ))}
         {flagged?.map((j) => (
-          <li key={j.id} className="rounded-lg border border-warning/40 bg-warning/5 p-4">
-            <Link href={`/owner/jobs/${j.id}`} className="font-heading font-bold hover:text-brand">
-              {jobRef(j.ref)} · {j.suburb ?? j.address}
+          <li key={j.id} className="space-y-1 py-4">
+            <Link href={`/owner/jobs/${j.id}`} className="block font-semibold leading-[22px] hover:text-brand">
+              {j.address ?? j.suburb}
             </Link>
             <p className="flex items-center gap-1 text-sm">
               <TriangleAlert className="size-4 text-warning" /> {j.attention_reason}
             </p>
-            <p className="text-xs text-muted-foreground">Flagged {ago(j.attention_at)}</p>
+            <p className="text-sm text-charcoal">{jobRef(j.ref)}, flagged {ago(j.attention_at)}</p>
           </li>
         ))}
         {notes?.map((n) => (
-          <li key={n.id} className="space-y-2 rounded-lg border p-4">
+          <li key={n.id} className="space-y-2 py-4">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <Link href={`/owner/jobs/${n.job?.id}`} className="font-heading font-bold hover:text-brand">
-                {jobRef(n.job?.ref)} · {n.job?.suburb ?? n.job?.address}
+              <Link href={`/owner/jobs/${n.job?.id}`} className="block font-semibold leading-[22px] hover:text-brand">
+                {n.job?.address ?? n.job?.suburb}
               </Link>
-              <span className="text-xs text-muted-foreground">
-                {n.author?.full_name} · {ago(n.created_at)}
+              <span className="text-sm text-charcoal">
+                {n.author?.full_name}, {ago(n.created_at)}
               </span>
             </div>
             <p className="text-sm">

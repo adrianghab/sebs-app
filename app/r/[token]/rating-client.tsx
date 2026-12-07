@@ -11,7 +11,7 @@ import { submitRating } from "./actions";
 /** Same thank-you and the same Google link for every rating (no review gating). */
 export function Thanks({ googleUrl }: { googleUrl: string | null }) {
   return (
-    <div className="space-y-3 rounded-lg border bg-card p-5">
+    <div className="space-y-3 rounded-xl bg-muted p-5">
       <h1 className="text-xl">Thanks for letting us know</h1>
       <p className="text-sm">Seb reads every one of these.</p>
       {googleUrl ? (

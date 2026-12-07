@@ -9,7 +9,7 @@ export default function LoginPage() {
       <div className="w-full max-w-sm space-y-8">
         <div className="flex flex-col items-center gap-2">
           <Image src="/logo.png" alt="Elements Defence" width={220} height={99} priority />
-          <p className="text-sm text-muted-foreground">Jobs, trades and quotes in one place</p>
+          <p className="text-[15px] text-charcoal">Jobs, trades and quotes in one place</p>
         </div>
         <LoginForm />
       </div>

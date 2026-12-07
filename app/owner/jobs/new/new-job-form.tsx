@@ -47,7 +47,7 @@ export function NewJobForm({ customers, categories }: { customers: Customer[]; c
 
   return (
     <form onSubmit={submit} className="space-y-6">
-      <fieldset className="space-y-3 rounded-lg border p-4">
+      <fieldset className="space-y-3 border-t pt-5">
         <legend className="px-1 font-heading text-sm font-bold">Customer</legend>
         {customers.length > 0 && (
           <div className="flex gap-2">
@@ -97,7 +97,7 @@ export function NewJobForm({ customers, categories }: { customers: Customer[]; c
         )}
       </fieldset>
 
-      <fieldset className="space-y-3 rounded-lg border p-4">
+      <fieldset className="space-y-3 border-t pt-5">
         <legend className="px-1 font-heading text-sm font-bold">Job</legend>
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label="Address" htmlFor="address" className="sm:col-span-2">

@@ -22,7 +22,7 @@ export function PasteLead() {
     );
   }
   return (
-    <div className="mb-6 space-y-2 rounded-lg border border-brand-bright bg-accent/50 p-4">
+    <div className="mb-6 space-y-2 rounded-xl bg-muted p-4">
       <p className="text-sm font-semibold">Paste the email. The app pulls out the customer, address and trade for you to check.</p>
       <Textarea aria-label="Lead email" rows={8} value={text} onChange={(e) => setText(e.target.value)} />
       <div className="flex gap-2">

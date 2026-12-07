@@ -25,13 +25,13 @@ export default async function SettingsPage() {
         </p>
       </div>
 
-      <section className="rounded-lg border">
-        <h2 className="border-b p-4 text-base">Connections</h2>
-        <ul className="divide-y">
+      <section className="border-t pt-5">
+        <h2 className="mb-1 text-[17px] font-semibold">Connections</h2>
+        <ul className="divide-y border-y">
           {checks.map((c) => {
             const Icon = ICON[c.state];
             return (
-              <li key={c.key} className="flex gap-3 p-4">
+              <li key={c.key} className="flex gap-3 py-4">
                 <Icon className={cn("mt-0.5 size-5 shrink-0", TONE[c.state])} aria-hidden />
                 <div className="min-w-0 flex-1 text-sm">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">
@@ -47,7 +47,7 @@ export default async function SettingsPage() {
         </ul>
       </section>
 
-      <section className="space-y-2 rounded-lg border p-4 text-sm">
+      <section className="space-y-2 border-t pt-5 text-[15px]">
         <h2 className="text-base">The app</h2>
         <p>
           Signed in as <strong>{profile.email}</strong>.
