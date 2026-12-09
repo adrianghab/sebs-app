@@ -192,7 +192,7 @@ export function TradeWelcomeEmail({ name, business, setupUrl }: { name: string; 
         </Button>
       </Section>
       <Text style={{ ...p, color: CHARCOAL, fontSize: 13 }}>
-        The button works once, within an hour. If it has expired, go to {SITE.replace(/^https?:\/\//, "")} and tap &quot;First time or forgot
+        The button works once, within 24 hours. If it has expired, go to {SITE.replace(/^https?:\/\//, "")} and tap &quot;First time or forgot
         your password&quot;.
       </Text>
       <Signoff />
@@ -250,7 +250,7 @@ export function AgentWelcomeEmail({ name, setupUrl }: { name: string; setupUrl: 
         </Button>
       </Section>
       <Text style={{ ...p, color: CHARCOAL, fontSize: 13 }}>
-        The button works once, within an hour. If it has expired, go to {SITE.replace(/^https?:\/\//, "")} and tap &quot;First time or forgot
+        The button works once, within 24 hours. If it has expired, go to {SITE.replace(/^https?:\/\//, "")} and tap &quot;First time or forgot
         your password&quot;.
       </Text>
       <Signoff />

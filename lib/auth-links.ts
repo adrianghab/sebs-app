@@ -6,7 +6,7 @@ import { siteUrl } from "@/lib/site";
  * A one-time link that signs the person in and takes them to choose a password.
  * Used in invite emails. Built from the token hash so it works server-side
  * (/auth/confirm) without depending on the browser that requested it.
- * Expires with Supabase's email link expiry (1 hour by default); after that
+ * Expires with Supabase's email link expiry (set to 24 hours on the live project); after that
  * they use "Email me a link" on the sign-in page.
  */
 export async function setupLink(email: string): Promise<string> {

@@ -9,7 +9,7 @@ export default function AuthErrorPage() {
       <div className="w-full max-w-sm space-y-4 text-center">
         <h1 className="text-2xl">That link has expired</h1>
         <p className="text-[15px] text-charcoal">
-          Email links work once and last an hour. Get a new one from the sign-in page with &quot;Email me a link&quot;.
+          Email links work once and last 24 hours. Get a new one from the sign-in page with &quot;Email me a link&quot;.
         </p>
         <Button asChild size="lg" className="w-full">
           <Link href="/auth/login?setup=1">Get a new link</Link>
