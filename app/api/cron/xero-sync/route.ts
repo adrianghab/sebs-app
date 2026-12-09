@@ -1,11 +1,20 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { syncXeroPayments, xeroConfigured } from "@/lib/xero";
 import { notifyReviewRequest } from "@/lib/notify";
+import { isUnset } from "@/lib/secrets";
 
-/** Hourly safety net in case a Xero webhook is missed (Vercel Cron, see vercel.json). */
+/**
+ * Safety net in case a Xero webhook is missed (Vercel Cron, see vercel.json).
+ * With CRON_SECRET set, Vercel's bearer token is required. Without it, only
+ * Vercel's cron user agent is accepted: the job just re-checks Xero for payments,
+ * so a spoofed call can't change anything Xero doesn't already say.
+ */
 export async function GET(request: NextRequest) {
   const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+  const authorised = isUnset(secret)
+    ? (request.headers.get("user-agent") ?? "").startsWith("vercel-cron")
+    : request.headers.get("authorization") === `Bearer ${secret}`;
+  if (!authorised) {
     return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
   }
   if (!xeroConfigured() || process.env.INVOICE_PROVIDER !== "xero") return NextResponse.json({ skipped: "Xero not in use" });

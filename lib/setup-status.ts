@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { xeroConfigured, xeroStatus } from "@/lib/xero";
+import { customerLinkSecret } from "@/lib/secrets";
 
 export type CheckState = "ok" | "todo" | "problem";
 export type SetupCheck = { key: string; label: string; state: CheckState; detail: string; fix?: string };
@@ -35,14 +36,18 @@ export async function setupChecks(): Promise<SetupCheck[]> {
     fix: bucket ? undefined : "Run supabase/setup.sql (or supabase db push) on the project.",
   });
 
-  const linkSecret = env.CUSTOMER_LINK_SECRET;
-  const linkOk = !unset(linkSecret) && (linkSecret?.length ?? 0) >= 32;
+  let linkOk = true;
+  try {
+    customerLinkSecret();
+  } catch {
+    linkOk = false;
+  }
   checks.push({
     key: "links",
     label: "Customer booking and rating links",
     state: linkOk ? "ok" : "problem",
-    detail: linkOk ? "Links sent to customers are signed and expire." : "Customer links can't be made until a secret is set.",
-    fix: linkOk ? undefined : "Set CUSTOMER_LINK_SECRET in Vercel to 32+ random characters.",
+    detail: linkOk ? "Links sent to customers are signed and expire." : "Customer links can't be made until the Supabase secret key is set.",
+    fix: linkOk ? undefined : "Set the Supabase secret key in Vercel.",
   });
 
   const emailOk = !unset(env.RESEND_API_KEY);
@@ -84,13 +89,13 @@ export async function setupChecks(): Promise<SetupCheck[]> {
       detail: status.connected ? "Approved jobs are invoiced in Xero automatically." : "Xero is selected but not connected, so approving a job can't raise the invoice.",
       fix: status.connected ? undefined : configured ? "Go to Money and press Connect Xero." : "Set XERO_CLIENT_ID and XERO_CLIENT_SECRET in Vercel.",
     });
-    const syncOk = !unset(env.XERO_WEBHOOK_KEY) && !unset(env.CRON_SECRET);
+    const syncOk = !unset(env.XERO_WEBHOOK_KEY);
     checks.push({
       key: "xero-sync",
       label: "Paid invoices update automatically",
       state: syncOk ? "ok" : "todo",
       detail: syncOk ? "When a customer pays in Xero the job is marked paid within a day (hourly on Vercel Pro)." : "Use the Check Xero for payments button on Money until this is set up.",
-      fix: syncOk ? undefined : "Add the Xero webhook (/api/xero/webhook), set XERO_WEBHOOK_KEY and CRON_SECRET.",
+      fix: syncOk ? undefined : "Add the Xero webhook (/api/xero/webhook) and set XERO_WEBHOOK_KEY.",
     });
   }
 

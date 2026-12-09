@@ -1,6 +1,7 @@
 import { siteUrl } from "@/lib/site";
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { customerLinkSecret } from "@/lib/secrets";
 
 /**
  * Signed, expiring, single-purpose links for customers (no login).
@@ -10,8 +11,7 @@ export type LinkPurpose = "times" | "review";
 const DAY = 24 * 60 * 60 * 1000;
 
 function secret(): string {
-  const s = process.env.CUSTOMER_LINK_SECRET;
-  if (!s || s.length < 32) throw new Error("CUSTOMER_LINK_SECRET must be set (32+ characters)");
+  const s = customerLinkSecret();
   return s;
 }
 
