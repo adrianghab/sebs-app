@@ -30,7 +30,7 @@ export async function sendEmail({
   const from = process.env.EMAIL_FROM ?? "Elements Defence <jobs@elementsdefence.com.au>";
 
   if (!process.env.RESEND_API_KEY) {
-    console.info(`[email:dev] to=${[to].flat().join(",")} subject="${subject}"\n${text.slice(0, 600)}`);
+    console.info(`[email:dev] to=${[to].flat().join(",")} subject="${subject}"\n${text.slice(0, 2000)}`);
     return { ok: true };
   }
 

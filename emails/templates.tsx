@@ -177,20 +177,24 @@ export function TimesReadyEmail({ name, address }: { name: string; address: stri
   );
 }
 
-export function TradeWelcomeEmail({ name, business }: { name: string; business: string }) {
+export function TradeWelcomeEmail({ name, business, setupUrl }: { name: string; business: string; setupUrl: string }) {
   return (
-    <Layout preview="You're set up on the Elements Defence app">
+    <Layout preview="Set up your Elements Defence login">
       <Heading style={h}>Welcome aboard, {name}</Heading>
       <Text style={p}>
-        {business} is set up to get jobs from Elements Defence. When a job in your trade comes in, you&apos;ll get an email, quote it from
-        your phone, and pick a time with the customer. No passwords: sign in with your email and we&apos;ll send you a link.
+        {business} is set up to get jobs from Elements Defence. When a job in your trade comes in, you&apos;ll get an email, send your
+        quote from your phone, and pick a time with the customer.
       </Text>
+      <Text style={p}>Tap the button to choose your password. After that you sign in with your email and password.</Text>
       <Section style={{ margin: "20px 0" }}>
-        <Button href={`${SITE}/auth/login`} style={btn}>
-          Open the app
+        <Button href={setupUrl} style={btn}>
+          Set up your login
         </Button>
       </Section>
-      <Text style={{ ...p, color: CHARCOAL, fontSize: 13 }}>Tip: once you&apos;re in, use your browser&apos;s &quot;Add to Home Screen&quot; so it opens like an app.</Text>
+      <Text style={{ ...p, color: CHARCOAL, fontSize: 13 }}>
+        The button works once, within an hour. If it has expired, go to {SITE.replace(/^https?:\/\//, "")} and tap &quot;First time or forgot
+        your password&quot;.
+      </Text>
       <Signoff />
     </Layout>
   );
@@ -231,19 +235,24 @@ export function AgentRequestEmail({ agent, address, description, url }: { agent:
   );
 }
 
-export function AgentWelcomeEmail({ name }: { name: string }) {
+export function AgentWelcomeEmail({ name, setupUrl }: { name: string; setupUrl: string }) {
   return (
-    <Layout preview="Send jobs to Elements Defence from your phone">
+    <Layout preview="Set up your Elements Defence login">
       <Heading style={h}>Hi {name}, you&apos;re set up</Heading>
       <Text style={p}>
         You can now send jobs straight to Elements Defence: the address, what needs doing and a few photos. You&apos;ll see each job&apos;s
-        progress, booking time and cost in one place. No passwords: sign in with your email and we&apos;ll send you a link.
+        progress, booking time and cost in one place.
       </Text>
+      <Text style={p}>Tap the button to choose your password. After that you sign in with your email and password.</Text>
       <Section style={{ margin: "20px 0" }}>
-        <Button href={`${SITE}/auth/login`} style={btn}>
-          Open the app
+        <Button href={setupUrl} style={btn}>
+          Set up your login
         </Button>
       </Section>
+      <Text style={{ ...p, color: CHARCOAL, fontSize: 13 }}>
+        The button works once, within an hour. If it has expired, go to {SITE.replace(/^https?:\/\//, "")} and tap &quot;First time or forgot
+        your password&quot;.
+      </Text>
       <Signoff />
     </Layout>
   );

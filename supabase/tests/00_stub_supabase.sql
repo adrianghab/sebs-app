@@ -4,6 +4,10 @@ create role anon nologin;
 create role authenticated nologin;
 create role service_role nologin bypassrls;
 
+-- Hosted Supabase keeps pgcrypto in the extensions schema (seed.sql hashes demo passwords with it).
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
+
 -- Hosted Supabase gives these roles access to everything new in public by default.
 -- Mirror that so the tests catch any function or table left open.
 grant usage on schema public to anon, authenticated, service_role;

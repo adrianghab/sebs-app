@@ -11,7 +11,7 @@ Build plan (source of truth for scope): https://claude.ai/artifact/GzL5DiDCy4DDE
 ## Stack
 
 - Next.js 16 App Router, TypeScript, Tailwind v3, shadcn/ui (new-york)
-- Supabase: Postgres, auth (email magic link), storage, row-level security, pg_cron
+- Supabase: Postgres, auth (email + password; emailed set-up/reset links via `/auth/confirm` and `/auth/callback`, then `/auth/setup`), storage, row-level security, pg_cron
 - Resend + React Email (outbound), Resend inbound (lead emails)
 - No AI: lead emails become drafts via simple rules in `lib/leads.ts` (Seb decided against AI for now)
 - `xero-node` for invoices (behind `InvoiceProvider`; `manual` first)

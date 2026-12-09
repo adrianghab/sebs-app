@@ -1,15 +1,16 @@
+-- Demo logins: every demo user's password is demo-pass-1234.
 -- Demo data for local development and screenshots. Do not run in production.
 -- Creates an owner, four trades, customers and a job at every status.
 
 -- GoTrue expects empty strings (not NULL) in the token columns.
-insert into auth.users (instance_id, id, aud, role, email, email_confirmed_at, raw_user_meta_data,
+insert into auth.users (instance_id, id, aud, role, email, email_confirmed_at, raw_user_meta_data, encrypted_password,
                         confirmation_token, recovery_token, email_change, email_change_token_new,
                         created_at, updated_at) values
-  ('00000000-0000-0000-0000-000000000000', 'aaaaaaaa-0000-0000-0000-000000000001', 'authenticated', 'authenticated', 'owner@example.com', now(), '{"full_name":"Seb Holmes"}', '', '', '', '', now(), now()),
-  ('00000000-0000-0000-0000-000000000000', 'aaaaaaaa-0000-0000-0000-000000000002', 'authenticated', 'authenticated', 'jonah@example.com', now(), '{"full_name":"Jonah Wildash"}', '', '', '', '', now(), now()),
-  ('00000000-0000-0000-0000-000000000000', 'aaaaaaaa-0000-0000-0000-000000000003', 'authenticated', 'authenticated', 'zane@example.com', now(), '{"full_name":"Zane"}', '', '', '', '', now(), now()),
-  ('00000000-0000-0000-0000-000000000000', 'aaaaaaaa-0000-0000-0000-000000000004', 'authenticated', 'authenticated', 'byron@example.com', now(), '{"full_name":"Byron"}', '', '', '', '', now(), now()),
-  ('00000000-0000-0000-0000-000000000000', 'aaaaaaaa-0000-0000-0000-000000000005', 'authenticated', 'authenticated', 'coast@example.com', now(), '{"full_name":"Mia Coast"}', '', '', '', '', now(), now())
+  ('00000000-0000-0000-0000-000000000000', 'aaaaaaaa-0000-0000-0000-000000000001', 'authenticated', 'authenticated', 'owner@example.com', now(), '{"full_name":"Seb Holmes","password_set":true}', extensions.crypt('demo-pass-1234', extensions.gen_salt('bf')), '', '', '', '', now(), now()),
+  ('00000000-0000-0000-0000-000000000000', 'aaaaaaaa-0000-0000-0000-000000000002', 'authenticated', 'authenticated', 'jonah@example.com', now(), '{"full_name":"Jonah Wildash","password_set":true}', extensions.crypt('demo-pass-1234', extensions.gen_salt('bf')), '', '', '', '', now(), now()),
+  ('00000000-0000-0000-0000-000000000000', 'aaaaaaaa-0000-0000-0000-000000000003', 'authenticated', 'authenticated', 'zane@example.com', now(), '{"full_name":"Zane","password_set":true}', extensions.crypt('demo-pass-1234', extensions.gen_salt('bf')), '', '', '', '', now(), now()),
+  ('00000000-0000-0000-0000-000000000000', 'aaaaaaaa-0000-0000-0000-000000000004', 'authenticated', 'authenticated', 'byron@example.com', now(), '{"full_name":"Byron","password_set":true}', extensions.crypt('demo-pass-1234', extensions.gen_salt('bf')), '', '', '', '', now(), now()),
+  ('00000000-0000-0000-0000-000000000000', 'aaaaaaaa-0000-0000-0000-000000000005', 'authenticated', 'authenticated', 'coast@example.com', now(), '{"full_name":"Mia Coast","password_set":true}', extensions.crypt('demo-pass-1234', extensions.gen_salt('bf')), '', '', '', '', now(), now())
 on conflict (id) do nothing;
 
 insert into auth.identities (id, user_id, provider_id, provider, identity_data, last_sign_in_at, created_at, updated_at)
@@ -117,10 +118,10 @@ insert into public.job_notes (job_id, author_id, kind, body) values
    'Retaining wall behind the garden bed is leaning. Worth getting a carpenter or landscaper to look.');
 
 -- Agent login for Bell Property (Kate).
-insert into auth.users (instance_id, id, aud, role, email, email_confirmed_at, raw_user_meta_data,
+insert into auth.users (instance_id, id, aud, role, email, email_confirmed_at, raw_user_meta_data, encrypted_password,
                         confirmation_token, recovery_token, email_change, email_change_token_new, created_at, updated_at)
 values ('00000000-0000-0000-0000-000000000000', 'aaaaaaaa-0000-0000-0000-000000000006', 'authenticated', 'authenticated',
-        'kate@example.com', now(), '{"full_name":"Kate (Bell Property)"}', '', '', '', '', now(), now())
+        'kate@example.com', now(), '{"full_name":"Kate (Bell Property)","password_set":true}', extensions.crypt('demo-pass-1234', extensions.gen_salt('bf')), '', '', '', '', now(), now())
 on conflict (id) do nothing;
 insert into auth.identities (id, user_id, provider_id, provider, identity_data, last_sign_in_at, created_at, updated_at)
 select gen_random_uuid(), u.id, u.id::text, 'email', jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true), now(), now(), now()

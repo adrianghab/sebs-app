@@ -3,7 +3,8 @@ import { Plus, Search, TriangleAlert } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/status-badge";
-import { Tag } from "@/components/blocks";
+import { ActionPanel, Tag } from "@/components/blocks";
+import { createClient } from "@/lib/supabase/server";
 import { Welcome } from "@/components/welcome";
 import { requireOwner } from "@/lib/auth";
 import { boardJobs, categories, type BoardJob } from "@/lib/queries/owner";
@@ -15,7 +16,12 @@ export const metadata = { title: "Board" };
 export default async function OwnerBoard({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const session = await requireOwner();
   const { q = "" } = await searchParams;
-  const [allJobs, cats] = await Promise.all([boardJobs(), categories()]);
+  const supabase = await createClient();
+  const [allJobs, cats, tradeCount] = await Promise.all([
+    boardJobs(),
+    categories(),
+    supabase.from("trades").select("id", { count: "exact", head: true }).eq("active", true).then((r) => r.count ?? 0),
+  ]);
   const catLabel = new Map(cats.map((c) => [c.slug, c.label]));
   const term = q.trim().toLowerCase().replace(/^ed-/, "");
   const jobs = term
@@ -49,6 +55,17 @@ export default async function OwnerBoard({ searchParams }: { searchParams: Promi
           ? "Nothing waiting on you right now."
           : `${needsYou} job${needsYou === 1 ? "" : "s"} need${needsYou === 1 ? "s" : ""} you.`}
       </Welcome>
+
+      {tradeCount === 0 ? (
+        <div className="mb-6">
+          <ActionPanel title="Start by adding your trades">
+            <p>Jobs can only be offered to trades in the app. Add each one with their trade types; they get an email to set up their login.</p>
+            <Button asChild>
+              <Link href="/owner/trades">Add your trades</Link>
+            </Button>
+          </ActionPanel>
+        </div>
+      ) : null}
 
       <form className="relative mb-6 md:max-w-sm" action="/owner">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />

@@ -1,23 +1,18 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
-export const metadata = { title: "Sign-in problem" };
+export const metadata = { title: "Link expired" };
 
-export default async function AuthErrorPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ error?: string }>;
-}) {
-  const { error } = await searchParams;
+export default function AuthErrorPage() {
   return (
     <main className="flex min-h-dvh items-center justify-center p-6">
       <div className="w-full max-w-sm space-y-4 text-center">
-        <h1 className="text-xl">That sign-in link didn&apos;t work</h1>
-        <p className="text-sm text-muted-foreground">
-          {error ?? "Links expire after an hour and only work once."} Request a new one.
+        <h1 className="text-2xl">That link has expired</h1>
+        <p className="text-[15px] text-charcoal">
+          Email links work once and last an hour. Get a new one from the sign-in page with &quot;Email me a link&quot;.
         </p>
-        <Button asChild size="lg">
-          <Link href="/auth/login">Back to sign in</Link>
+        <Button asChild size="lg" className="w-full">
+          <Link href="/auth/login?setup=1">Get a new link</Link>
         </Button>
       </div>
     </main>

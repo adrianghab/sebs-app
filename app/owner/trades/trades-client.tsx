@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Field, inputClass } from "@/components/field";
 import { cn } from "@/lib/utils";
-import { addAgent, addCategory, addTrade, setAgentActive, updateTrade } from "./actions";
+import { addAgent, addCategory, addTrade, resendLoginEmail, setAgentActive, updateTrade } from "./actions";
 
 type Category = { slug: string; label: string };
 type Trade = {
@@ -228,6 +228,27 @@ export function AgentActiveToggle({ id, active }: { id: string; active: boolean 
       }
     >
       {active ? "Pause" : "Turn back on"}
+    </Button>
+  );
+}
+
+/** Re-sends the welcome email with a fresh set-up link. */
+export function ResendLoginButton({ profileId, name }: { profileId: string; name: string }) {
+  const [pending, start] = useTransition();
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      disabled={pending}
+      onClick={() =>
+        start(async () => {
+          const r = await resendLoginEmail(profileId);
+          if (r.ok) toast.success(`Login email sent to ${name}`);
+          else toast.error(r.error);
+        })
+      }
+    >
+      {pending ? "Sending…" : "Send login email"}
     </Button>
   );
 }

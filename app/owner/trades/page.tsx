@@ -4,7 +4,7 @@ import { requireOwner } from "@/lib/auth";
 import { categories } from "@/lib/queries/owner";
 import { dateOnly } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { AddAgentDialog, AddCategoryForm, AgentActiveToggle, TradeDialog } from "./trades-client";
+import { AddAgentDialog, AddCategoryForm, AgentActiveToggle, ResendLoginButton, TradeDialog } from "./trades-client";
 
 export const metadata = { title: "Trades" };
 
@@ -18,7 +18,7 @@ export default async function TradesPage() {
   ]);
   const { data: agents } = await supabase
     .from("agents")
-    .select("id, active, profile:profiles ( full_name, email ), customer:customers ( agency_name )")
+    .select("id, active, profile_id, profile:profiles ( full_name, email ), customer:customers ( agency_name )")
     .order("created_at");
   const label = new Map(cats.map((c) => [c.slug, c.label]));
   const stats = new Map<string, { won: number; quoted: number }>();
@@ -70,6 +70,7 @@ export default async function TradesPage() {
                   <span className="text-sm tabular-nums text-charcoal">
                     {s.won} won of {s.quoted} quoted
                   </span>
+                  <ResendLoginButton profileId={t.profile_id} name={t.profile?.full_name ?? t.business_name} />
                   <TradeDialog categories={activeCats} trade={t} />
                 </div>
               </div>
@@ -91,7 +92,10 @@ export default async function TradesPage() {
                   <span className="block font-semibold">{a.profile?.full_name}</span>
                   <span className="text-sm text-charcoal">{[a.customer?.agency_name, a.profile?.email].filter(Boolean).join(", ")}</span>
                 </span>
-                <AgentActiveToggle id={a.id} active={a.active} />
+                <div className="flex items-center gap-1">
+                  <ResendLoginButton profileId={a.profile_id} name={a.profile?.full_name ?? "them"} />
+                  <AgentActiveToggle id={a.id} active={a.active} />
+                </div>
               </li>
             ))}
           </ul>

@@ -10,6 +10,7 @@ import { fail, type ActionResult } from "@/lib/actions";
 import { sendEmail } from "@/lib/email";
 import { firstName } from "@/lib/format";
 import { AgentWelcomeEmail, TradeWelcomeEmail } from "@/emails/templates";
+import { setupLink } from "@/lib/auth-links";
 
 const tradeSchema = z.object({
   fullName: z.string().trim().min(2, "Add their name"),
@@ -24,7 +25,7 @@ const tradeSchema = z.object({
 export type TradeInput = z.input<typeof tradeSchema>;
 
 /**
- * Creates the login (no password; they sign in by email link), the trade row,
+ * Creates the login (they choose a password from the setup link in the welcome email), the trade row,
  * and sends a welcome email. Uses the service role because it creates an auth user.
  */
 export async function addTrade(input: TradeInput): Promise<ActionResult> {
@@ -68,7 +69,7 @@ export async function addTrade(input: TradeInput): Promise<ActionResult> {
   const mail = await sendEmail({
     to: v.email,
     subject: "You're set up on the Elements Defence app",
-    react: createElement(TradeWelcomeEmail, { name: firstName(v.fullName), business: v.businessName }),
+    react: createElement(TradeWelcomeEmail, { name: firstName(v.fullName), business: v.businessName, setupUrl: await setupLink(v.email) }),
   });
   revalidatePath("/owner/trades");
   return mail.ok ? { ok: true } : { ok: false, error: `Added, but the welcome email failed: ${mail.error}` };
@@ -172,7 +173,7 @@ export async function addAgent(input: z.input<typeof agentSchema>): Promise<Acti
   const mail = await sendEmail({
     to: v.email,
     subject: "Your Elements Defence login",
-    react: createElement(AgentWelcomeEmail, { name: firstName(v.fullName) }),
+    react: createElement(AgentWelcomeEmail, { name: firstName(v.fullName), setupUrl: await setupLink(v.email) }),
   });
   revalidatePath("/owner/trades");
   return mail.ok ? { ok: true } : { ok: false, error: `Added, but the welcome email failed: ${mail.error}` };
@@ -185,4 +186,23 @@ export async function setAgentActive(agentId: string, active: boolean): Promise<
   if (error) return fail(error);
   revalidatePath("/owner/trades");
   return { ok: true };
+}
+
+/** Sends a fresh welcome email with a new set-up link (theirs expired or got lost). */
+export async function resendLoginEmail(profileId: string): Promise<ActionResult> {
+  await requireOwner();
+  if (!z.string().guid().safeParse(profileId).success) return { ok: false, error: "Unknown person" };
+  const admin = createAdminClient();
+  const { data: person } = await admin.from("profiles").select("email, full_name, role").eq("id", profileId).maybeSingle();
+  if (!person?.email) return { ok: false, error: "They have no email on file" };
+  const setupUrl = await setupLink(person.email);
+  let react;
+  if (person.role === "agent") {
+    react = createElement(AgentWelcomeEmail, { name: firstName(person.full_name), setupUrl });
+  } else {
+    const { data: trade } = await admin.from("trades").select("business_name").eq("profile_id", profileId).maybeSingle();
+    react = createElement(TradeWelcomeEmail, { name: firstName(person.full_name), business: trade?.business_name ?? "Your business", setupUrl });
+  }
+  const mail = await sendEmail({ to: person.email, subject: "Set up your Elements Defence login", react });
+  return mail.ok ? { ok: true } : { ok: false, error: mail.error ?? "Email failed" };
 }
